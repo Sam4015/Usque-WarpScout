@@ -330,7 +330,7 @@ pub fn parse_warpscout_report(body: &[u8]) -> Result<ParsedSubscription, Subscri
         serde_json::from_slice(body).map_err(|_| SubscriptionError::InvalidBody)?;
     let report = if root.get("event").and_then(Value::as_str) == Some("done") {
         root.get("result").ok_or(SubscriptionError::InvalidBody)?
-    } else if root.get("report").is_some_and(Value::is_object) {
+    } else if root.get("report").is_some_and(|value| value.is_object()) {
         root.get("report").ok_or(SubscriptionError::InvalidBody)?
     } else {
         &root
@@ -384,11 +384,21 @@ pub fn parse_warpscout_report(body: &[u8]) -> Result<ParsedSubscription, Subscri
         }
 
         let mut note_parts = Vec::new();
-        if let Some(node) = item.get("node").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+        if let Some(node) = item
+            .get("node")
+            .and_then(Value::as_str)
+            .filter(|value| !value.is_empty())
+        {
             note_parts.push(node.to_owned());
         }
-        let city = item.get("node_city").and_then(Value::as_str).filter(|s| !s.is_empty());
-        let country = item.get("node_country").and_then(Value::as_str).filter(|s| !s.is_empty());
+        let city = item
+            .get("node_city")
+            .and_then(Value::as_str)
+            .filter(|value| !value.is_empty());
+        let country = item
+            .get("node_country")
+            .and_then(Value::as_str)
+            .filter(|value| !value.is_empty());
         match (city, country) {
             (Some(city), Some(country)) => note_parts.push(format!("{city}, {country}")),
             (Some(city), None) => note_parts.push(city.to_owned()),
