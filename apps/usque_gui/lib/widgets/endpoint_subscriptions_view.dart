@@ -438,9 +438,16 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     }
   }
 
-  Future<void> _testTelegram(SubscriptionEndpoint endpoint) async {
+  Future<void> _testTelegram(
+    EndpointSubscription subscription,
+    SubscriptionEndpoint endpoint,
+  ) async {
+    // The socket follows Android's currently active VPN route. Never label
+    // this as a test of a different subscription or merely selected endpoint.
     if (app.activeProfile.mode != OperatingMode.vpn ||
-        !app.snapshot.isConnected) {
+        !app.snapshot.isConnected ||
+        app.activeProfile.endpointSubscriptionId != subscription.id ||
+        subscription.activeEndpoint?.endpoint.id != endpoint.id) {
       return;
     }
     setState(() => _telegramTesting.add(endpoint.id));
@@ -1354,10 +1361,12 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
             key: ValueKey('sub-endpoint-telegram-${ep.id}'),
             tooltip: strings.get('sub_telegram_requires_active'),
             onPressed: isActive &&
+                    app.activeProfile.endpointSubscriptionId == sub.id &&
+                    sub.activeEndpoint?.endpoint.id == ep.id &&
                     app.snapshot.isConnected &&
                     app.activeProfile.mode == OperatingMode.vpn &&
                     !telegramTesting
-                ? () => _testTelegram(ep)
+                ? () => _testTelegram(sub, ep)
                 : null,
             icon: telegramTesting
                 ? const SizedBox(
