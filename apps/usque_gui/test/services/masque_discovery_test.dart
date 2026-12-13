@@ -22,21 +22,24 @@ void main() {
       );
     });
 
-    test('PreviewEngine imports a generated report as a normal subscription', () async {
-      final engine = PreviewEngine();
-      addTearDown(engine.dispose);
-      final reply = await engine.endpointSubscriptionCommand(<String, Object?>{
+    test(
+      'PreviewEngine imports a generated report as a normal subscription',
+      () async {
+        final engine = PreviewEngine();
+        addTearDown(engine.dispose);
+        final reply = await engine.endpointSubscriptionCommand(<String, Object?>{
         'action': 'import_warp_scout',
         'name': 'Usque MASQUE H3',
         'account_tier': 'free',
-        'report_json': MasqueDiscovery.reportJson(MasqueScanProtocol.h3),
-      });
-      final subscription = reply['subscription']! as Map<String, Object?>;
-      expect(subscription['name'], 'Usque MASQUE H3');
-      expect(subscription['url'], warpScoutImportedUrlH3);
-      expect(subscription['account_tier'], 'free');
-      expect(subscription['endpoints']! as List<Object?>, hasLength(42));
-    });
+          'report_json': MasqueDiscovery.reportJson(MasqueScanProtocol.h3),
+        });
+        final subscription = reply['subscription']! as Map<String, Object?>;
+        expect(subscription['name'], 'Usque MASQUE H3');
+        expect(subscription['url'], warpScoutImportedUrlH3);
+        expect(subscription['account_tier'], 'free');
+        expect(subscription['endpoints']! as List<Object?>, hasLength(42));
+      },
+    );
 
     test('samples H2 candidates from both IPv4 and IPv6 /48 pools', () {
       final report = jsonDecode(
