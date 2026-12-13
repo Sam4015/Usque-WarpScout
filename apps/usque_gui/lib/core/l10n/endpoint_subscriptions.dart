@@ -119,6 +119,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'zh_CN': {
     'sub_tab_label': '端点订阅',
     'sub_title': '端点订阅',
+    'sub_settings_subtitle': '查找、测试和管理端点服务器。',
     'sub_add': '添加订阅',
     'sub_edit': '编辑订阅',
     'sub_delete': '删除订阅',
@@ -206,6 +207,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'zh_HK': {
     'sub_tab_label': '端點訂閱',
     'sub_title': '端點訂閱',
+    'sub_settings_subtitle': '尋找、測試及管理端點伺服器。',
     'sub_add': '新增訂閱',
     'sub_edit': '編輯訂閱',
     'sub_delete': '刪除訂閱',
@@ -293,6 +295,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'zh_TW': {
     'sub_tab_label': '端點訂閱',
     'sub_title': '端點訂閱',
+    'sub_settings_subtitle': '尋找、測試及管理端點伺服器。',
     'sub_add': '新增訂閱',
     'sub_edit': '編輯訂閱',
     'sub_delete': '刪除訂閱',
