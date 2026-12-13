@@ -234,7 +234,12 @@ fn store_persists_atomically_and_rejects_unknown_command_fields() {
 
     assert!(EndpointSubscriptionCommand::parse(r#"{"action":"list","extra":1}"#).is_err());
     assert!(EndpointSubscriptionCommand::parse(r#"{"action":"list"}"#).is_ok());
-    let import_command = r#"{"action":"import_warp_scout","name":"Scan","account_tier":"free","report_json":"{}"}"#;
+    let import_command = r#"{
+        "action":"import_warp_scout",
+        "name":"Scan",
+        "account_tier":"free",
+        "report_json":"{}"
+    }"#;
     assert!(EndpointSubscriptionCommand::parse(import_command).is_ok());
 
     store.clear().unwrap();
