@@ -2,6 +2,7 @@ use std::collections::HashSet;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use reqwest::Url;
+use serde_json::Value;
 
 use super::{
     MAX_ENDPOINTS_PER_SUBSCRIPTION, MAX_SUBSCRIPTION_NAME_CHARS, MAX_SUBSCRIPTION_NOTE_CHARS,
@@ -312,3 +313,125 @@ pub fn parse_subscription_body(body: &[u8]) -> Result<ParsedSubscription, Subscr
         skipped_line_count,
     })
 }
+
+/// Parses a WarpScout v1 JSON scan report and keeps only working MASQUE endpoints.
+/// Both the CLI report and the Android app's saved report are accepted.
+pub fn parse_warpscout_report(body: &[u8]) -> Result<ParsedSubscription, SubscriptionError> {
+    use super::MAX_SUBSCRIPTION_BODY_BYTES;
+
+    if body.is_empty() {
+        return Err(SubscriptionError::InvalidBody);
+    }
+    if body.len() > MAX_SUBSCRIPTION_BODY_BYTES {
+        return Err(SubscriptionError::TooLarge);
+    }
+
+    let root: Value =
+        serde_json::from_slice(body).map_err(|_| SubscriptionError::InvalidBody)?;
+    let report = if root.get("event").and_then(Value::as_str) == Some("done") {
+        root.get("result").ok_or(SubscriptionError::InvalidBody)?
+    } else if root.get("report").is_some_and(Value::is_object) {
+        root.get("report").ok_or(SubscriptionError::InvalidBody)?
+    } else {
+        &root
+    };
+
+    if report.get("version").and_then(Value::as_u64) != Some(1) {
+        return Err(SubscriptionError::InvalidBody);
+    }
+    if report
+        .get("$schema")
+        .and_then(Value::as_str)
+        .is_some_and(|schema| !schema.contains("warpscout-v1.schema.json"))
+    {
+        return Err(SubscriptionError::InvalidBody);
+    }
+
+    match report.get("proto").and_then(Value::as_str) {
+        Some("masque" | "masque-h2") => {}
+        _ => return Err(SubscriptionError::UnsupportedProtocol),
+    }
+
+    let working = report
+        .get("working")
+        .and_then(Value::as_array)
+        .ok_or(SubscriptionError::InvalidBody)?;
+    let mut endpoints = Vec::new();
+    let mut seen_ids = HashSet::new();
+    let mut skipped_line_count = 0u32;
+
+    for item in working {
+        if item.get("torn").and_then(Value::as_bool) == Some(true) {
+            skipped_line_count = skipped_line_count.saturating_add(1);
+            continue;
+        }
+        let Some(address) = item.get("endpoint").and_then(Value::as_str) else {
+            skipped_line_count = skipped_line_count.saturating_add(1);
+            continue;
+        };
+        let Some((host, Some(port))) = parse_target_and_port(address) else {
+            skipped_line_count = skipped_line_count.saturating_add(1);
+            continue;
+        };
+        let id = canonical_endpoint_id(&host, Some(port));
+        if !seen_ids.insert(id.clone()) {
+            skipped_line_count = skipped_line_count.saturating_add(1);
+            continue;
+        }
+        if endpoints.len() >= MAX_ENDPOINTS_PER_SUBSCRIPTION {
+            skipped_line_count = skipped_line_count.saturating_add(1);
+            continue;
+        }
+
+        let mut note_parts = Vec::new();
+        if let Some(node) = item.get("node").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+            note_parts.push(node.to_owned());
+        }
+        let city = item.get("node_city").and_then(Value::as_str).filter(|s| !s.is_empty());
+        let country = item.get("node_country").and_then(Value::as_str).filter(|s| !s.is_empty());
+        match (city, country) {
+            (Some(city), Some(country)) => note_parts.push(format!("{city}, {country}")),
+            (Some(city), None) => note_parts.push(city.to_owned()),
+            (None, Some(country)) => note_parts.push(country.to_owned()),
+            (None, None) => {}
+        }
+
+        let latency = item
+            .get("tun_ping_ms")
+            .and_then(Value::as_f64)
+            .filter(|value| value.is_finite() && *value > 0.0)
+            .or_else(|| {
+                item.get("ping_ms")
+                    .and_then(Value::as_f64)
+                    .filter(|value| value.is_finite() && *value > 0.0)
+            });
+        if let Some(ms) = latency {
+            note_parts.push(format!("{ms:.0} ms"));
+        }
+        if let Some(mbps) = item
+            .get("speed_mbps")
+            .and_then(Value::as_f64)
+            .filter(|value| value.is_finite() && *value > 0.0)
+        {
+            note_parts.push(format!("{mbps:.1} Mbps"));
+        }
+
+        endpoints.push(SubscriptionEndpoint {
+            id,
+            host,
+            port: Some(port),
+            note: sanitize_note(&note_parts.join(" · ")),
+            pinned: false,
+        });
+    }
+
+    if endpoints.is_empty() {
+        return Err(SubscriptionError::Empty);
+    }
+
+    Ok(ParsedSubscription {
+        endpoints,
+        skipped_line_count,
+    })
+}
+
