@@ -310,7 +310,7 @@ class EndpointSubscriptionsController extends ChangeNotifier {
       try {
         _beginMutation(gen);
         final reply = await _dispatch(gen, <String, Object?>{
-          'action': 'import_warpscout',
+          'action': 'import_warp_scout',
           'name': name.trim(),
           'account_tier': accountTier.wireName,
           'report_json': reportJson,
