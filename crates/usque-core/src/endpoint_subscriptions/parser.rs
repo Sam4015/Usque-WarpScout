@@ -334,8 +334,7 @@ pub fn parse_warpscout_report(body: &[u8]) -> Result<ParsedSubscription, Subscri
         return Err(SubscriptionError::TooLarge);
     }
 
-    let root: Value =
-        serde_json::from_slice(body).map_err(|_| SubscriptionError::InvalidBody)?;
+    let root: Value = serde_json::from_slice(body).map_err(|_| SubscriptionError::InvalidBody)?;
     let report = if root.get("event").and_then(Value::as_str) == Some("done") {
         root.get("result").ok_or(SubscriptionError::InvalidBody)?
     } else if root.get("report").is_some_and(|value| value.is_object()) {
