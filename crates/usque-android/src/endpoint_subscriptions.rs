@@ -23,7 +23,7 @@ use usque_core::endpoint_subscriptions::{
 use usque_core::network_settings::{ApplyStatus, NetworkSettingsPatch, merge_patch};
 use usque_core::{
     AppConfig, ConnectionPhase, DataPlaneMode, EndpointPresetTier, EndpointSelection, Profile,
-    Transport, TransportPolicy, WarpIdentity, storage::ConfigStore, storage::StoreError,
+    Transport, WarpIdentity, storage::ConfigStore, storage::StoreError,
 };
 use usque_transport::{
     InternalNetwork, MasqueTlsIdentity, NoopSocketProtector, SocketProtector,
