@@ -1329,6 +1329,7 @@ pub(crate) fn command(
             if subscription.account_tier != tier {
                 return Err(SubscriptionError::TierMismatch.code().to_owned());
             }
+            let transport = subscription.warpscout_transport().unwrap_or(profile.transport);
             let warp_identity = context
                 .warp_identity
                 .ok_or_else(|| "WARP_IDENTITY_REQUIRED".to_owned())?;
@@ -1385,7 +1386,6 @@ pub(crate) fn command(
             let protector = context.protector;
             let runtime_cancel = context.runtime_cancel.unwrap_or_default();
             let emitter = context.on_probe_progress;
-            let transport = profile.transport;
             let data_plane = profile.data_plane;
             let ip_policy = profile.ip_policy;
             let default_port = profile.endpoint.port;
