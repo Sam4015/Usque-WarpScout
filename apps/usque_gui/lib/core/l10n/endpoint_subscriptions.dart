@@ -1059,7 +1059,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Bu hesabı otomatik, elle veya yerleşik ön ayar uç noktalarına döndürür.',
     'sub_empty': 'Henüz uç nokta aboneliği yok',
-    'sub_empty_hint': 'Android'de Usque ile MASQUE H3/H2 arayın; ayrıca WarpScout raporu içe aktarabilir veya herkese açık bir HTTPS uç nokta listesi ekleyebilirsiniz.',
+    'sub_empty_hint': "Android'de Usque ile MASQUE H3/H2 arayın; ayrıca WarpScout raporu içe aktarabilir veya herkese açık bir HTTPS uç nokta listesi ekleyebilirsiniz.",
     'sub_import_warpscout': 'WarpScout raporunu içe aktar',
     'sub_warpscout_source': 'MASQUE tarama/içe aktarma sonucu · güncellemek için yeniden tarayın veya yeni rapor içe aktarın.',
     'sub_scan_masque': 'MASQUE H3/H2 bul',
