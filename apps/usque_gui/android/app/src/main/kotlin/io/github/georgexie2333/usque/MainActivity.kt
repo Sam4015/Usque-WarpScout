@@ -175,6 +175,35 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("IMPORT_FILE_READ_FAILED", "Unable to read the configuration file.", null)
             }
         }
+
+    private var pendingWarpScoutReportResult: MethodChannel.Result? = null
+    private val warpScoutReportPicker =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            val result = pendingWarpScoutReportResult ?: return@registerForActivityResult
+            if (uri == null) {
+                pendingWarpScoutReportResult = null
+                result.success(null)
+                return@registerForActivityResult
+            }
+            try {
+                identityExecutor.execute {
+                    val file = WarpScoutReportFiles.read(contentResolver, uri)
+                    runOnUiThread {
+                        try {
+                            if (!isDestroyed && pendingWarpScoutReportResult === result) {
+                                pendingWarpScoutReportResult = null
+                                result.success(file)
+                            }
+                        } finally {
+                            WarpScoutReportFiles.clear(file)
+                        }
+                    }
+                }
+            } catch (_: RejectedExecutionException) {
+                pendingWarpScoutReportResult = null
+                result.error("IMPORT_FILE_READ_FAILED", "Unable to read the WarpScout report.", null)
+            }
+        }
     private var pendingDiagnosticsPayload: AndroidEngineMethodHandler.DiagnosticExportPayload? = null
     private var pendingWarpSecretResult: MethodChannel.Result? = null
     private var pendingWarpSecretProfileId: String? = null
@@ -550,6 +579,18 @@ class MainActivity : FlutterFragmentActivity() {
                         result.error("IMPORT_FILE_UNAVAILABLE", "No Android document provider is available.", null)
                     }
                 }
+            } else if (call.method == "readWarpScoutReport") {
+                if (pendingWarpScoutReportResult != null) {
+                    result.error("WARPSCOUT_REPORT_BUSY", "A document picker is already open.", null)
+                } else {
+                    pendingWarpScoutReportResult = result
+                    try {
+                        warpScoutReportPicker.launch(arrayOf("application/json", "text/*", "*/*"))
+                    } catch (_: Exception) {
+                        pendingWarpScoutReportResult = null
+                        result.error("WARPSCOUT_REPORT_UNAVAILABLE", "No Android document provider is available.", null)
+                    }
+                }
             } else if (call.method == "updatePlatformLocale") {
                 updatePlatformLocale(call.argument<String>("catalog_id"), result)
             } else {
@@ -631,6 +672,8 @@ class MainActivity : FlutterFragmentActivity() {
         pendingChainFileResult = null
         pendingConfigurationFileResult?.success(null)
         pendingConfigurationFileResult = null
+        pendingWarpScoutReportResult?.success(null)
+        pendingWarpScoutReportResult = null
         permissionCoordinator.destroy()
         pendingDiagnosticsResult?.error(
             "DIAGNOSTICS_CANCELLED",
