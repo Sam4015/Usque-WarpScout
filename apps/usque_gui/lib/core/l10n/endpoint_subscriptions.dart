@@ -6,6 +6,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'en': {
     'sub_tab_label': 'Subscriptions',
     'sub_title': 'Endpoint subscriptions',
+    'sub_settings_subtitle': 'Discover, test and manage endpoint servers.',
     'sub_add': 'Add subscription',
     'sub_edit': 'Edit subscription',
     'sub_delete': 'Delete subscription',
@@ -379,6 +380,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'ja': {
     'sub_tab_label': 'サブスクリプション',
     'sub_title': 'エンドポイントサブスクリプション',
+    'sub_settings_subtitle': 'エンドポイントサーバーの検索、テスト、管理を行います。',
     'sub_add': 'サブスクリプションを追加',
     'sub_edit': 'サブスクリプションを編集',
     'sub_delete': 'サブスクリプションを削除',
@@ -467,6 +469,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'ko': {
     'sub_tab_label': '구독',
     'sub_title': '엔드포인트 구독',
+    'sub_settings_subtitle': '엔드포인트 서버를 검색하고 테스트 및 관리합니다.',
     'sub_add': '구독 추가',
     'sub_edit': '구독 편집',
     'sub_delete': '구독 삭제',
@@ -556,6 +559,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'es': {
     'sub_tab_label': 'Suscripciones',
     'sub_title': 'Suscripciones de endpoints',
+    'sub_settings_subtitle': 'Busca, prueba y administra servidores de endpoint.',
     'sub_add': 'Añadir suscripción',
     'sub_edit': 'Editar suscripción',
     'sub_delete': 'Eliminar suscripción',
@@ -659,6 +663,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'pt': {
     'sub_tab_label': 'Assinaturas',
     'sub_title': 'Assinaturas de endpoints',
+    'sub_settings_subtitle': 'Descubra, teste e gerencie servidores de endpoint.',
     'sub_add': 'Adicionar assinatura',
     'sub_edit': 'Editar assinatura',
     'sub_delete': 'Excluir assinatura',
@@ -760,6 +765,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'fr': {
     'sub_tab_label': 'Abonnements',
     'sub_title': 'Abonnements de points de terminaison',
+    'sub_settings_subtitle': 'Recherchez, testez et gérez les serveurs de point de terminaison.',
     'sub_add': 'Ajouter un abonnement',
     'sub_edit': 'Modifier l’abonnement',
     'sub_delete': 'Supprimer l’abonnement',
@@ -862,6 +868,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'nl': {
     'sub_tab_label': 'Abonnementen',
     'sub_title': 'Eindpunt-abonnementen',
+    'sub_settings_subtitle': 'Zoek, test en beheer endpointservers.',
     'sub_add': 'Abonnement toevoegen',
     'sub_edit': 'Abonnement bewerken',
     'sub_delete': 'Abonnement verwijderen',
@@ -962,6 +969,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'tr': {
     'sub_tab_label': 'Abonelikler',
     'sub_title': 'Uç nokta abonelikleri',
+    'sub_settings_subtitle': 'Uç nokta sunucularını bulun, test edin ve yönetin.',
     'sub_add': 'Abonelik ekle',
     'sub_edit': 'Aboneliği düzenle',
     'sub_delete': 'Aboneliği sil',
@@ -1063,6 +1071,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'ru': {
     'sub_tab_label': 'Подписки',
     'sub_title': 'Подписки на конечные точки',
+    'sub_settings_subtitle': 'Поиск, проверка и управление серверами конечных точек.',
     'sub_add': 'Добавить подписку',
     'sub_edit': 'Изменить подписку',
     'sub_delete': 'Удалить подписку',
@@ -1170,6 +1179,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'fa': {
     'sub_tab_label': 'اشتراک‌ها',
     'sub_title': 'اشتراک‌های نقطه پایانی',
+    'sub_settings_subtitle': 'سرورهای نقطه پایانی را پیدا، آزمایش و مدیریت کنید.',
     'sub_add': 'افزودن اشتراک',
     'sub_edit': 'ویرایش اشتراک',
     'sub_delete': 'حذف اشتراک',
@@ -1270,6 +1280,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'ar': {
     'sub_tab_label': 'الاشتراكات',
     'sub_title': 'اشتراكات نقاط النهاية',
+    'sub_settings_subtitle': 'اعثر على خوادم نقاط النهاية واختبرها وأدرها.',
     'sub_add': 'إضافة اشتراك',
     'sub_edit': 'تعديل الاشتراك',
     'sub_delete': 'حذف الاشتراك',
@@ -1367,6 +1378,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'de': {
     'sub_tab_label': 'Abonnements',
     'sub_title': 'Endpunkt-Abonnements',
+    'sub_settings_subtitle': 'Endpunktserver suchen, testen und verwalten.',
     'sub_add': 'Abonnement hinzufügen',
     'sub_edit': 'Abonnement bearbeiten',
     'sub_delete': 'Abonnement löschen',
@@ -1468,6 +1480,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'id': {
     'sub_tab_label': 'Langganan',
     'sub_title': 'Langganan endpoint',
+    'sub_settings_subtitle': 'Temukan, uji, dan kelola server endpoint.',
     'sub_add': 'Tambah langganan',
     'sub_edit': 'Edit langganan',
     'sub_delete': 'Hapus langganan',
@@ -1569,6 +1582,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'it': {
     'sub_tab_label': 'Abbonamenti',
     'sub_title': 'Abbonamenti endpoint',
+    'sub_settings_subtitle': 'Cerca, testa e gestisci i server degli endpoint.',
     'sub_add': 'Aggiungi abbonamento',
     'sub_edit': 'Modifica abbonamento',
     'sub_delete': 'Elimina abbonamento',
@@ -1669,6 +1683,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'pl': {
     'sub_tab_label': 'Subskrypcje',
     'sub_title': 'Subskrypcje punktów końcowych',
+    'sub_settings_subtitle': 'Wyszukuj, testuj i zarządzaj serwerami punktów końcowych.',
     'sub_add': 'Dodaj subskrypcję',
     'sub_edit': 'Edytuj subskrypcję',
     'sub_delete': 'Usuń subskrypcję',
@@ -1770,6 +1785,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'th': {
     'sub_tab_label': 'รายการสมัคร',
     'sub_title': 'รายการสมัครปลายทาง',
+    'sub_settings_subtitle': 'ค้นหา ทดสอบ และจัดการเซิร์ฟเวอร์ปลายทาง',
     'sub_add': 'เพิ่มรายการสมัคร',
     'sub_edit': 'แก้ไขรายการสมัคร',
     'sub_delete': 'ลบรายการสมัคร',
@@ -1869,6 +1885,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'uk': {
     'sub_tab_label': 'Підписки',
     'sub_title': 'Підписки кінцевих точок',
+    'sub_settings_subtitle': 'Пошук, перевірка й керування серверами кінцевих точок.',
     'sub_add': 'Додати підписку',
     'sub_edit': 'Редагувати підписку',
     'sub_delete': 'Видалити підписку',
@@ -1966,6 +1983,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'vi': {
     'sub_tab_label': 'Đăng ký',
     'sub_title': 'Đăng ký điểm cuối',
+    'sub_settings_subtitle': 'Tìm, kiểm tra và quản lý máy chủ điểm cuối.',
     'sub_add': 'Thêm đăng ký',
     'sub_edit': 'Sửa đăng ký',
     'sub_delete': 'Xóa đăng ký',
