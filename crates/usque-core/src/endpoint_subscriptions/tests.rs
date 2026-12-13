@@ -234,7 +234,8 @@ fn store_persists_atomically_and_rejects_unknown_command_fields() {
 
     assert!(EndpointSubscriptionCommand::parse(r#"{"action":"list","extra":1}"#).is_err());
     assert!(EndpointSubscriptionCommand::parse(r#"{"action":"list"}"#).is_ok());
-    assert!(EndpointSubscriptionCommand::parse(r#"{"action":"import_warpscout","name":"Scan","account_tier":"free","report_json":"{}"}"#).is_ok());
+    let import_command = r#"{"action":"import_warpscout","name":"Scan","account_tier":"free","report_json":"{}"}"#;
+    assert!(EndpointSubscriptionCommand::parse(import_command).is_ok());
 
     store.clear().unwrap();
     assert!(store.load_or_default().unwrap().subscriptions.is_empty());
@@ -308,7 +309,7 @@ fn interrupted_delete_leaves_the_catalog_entry_retryable_and_the_account_unbound
 #[test]
 fn warpscout_json_import_keeps_working_masque_endpoints_and_quality_notes() {
     let report = r#"{
-        "$schema":"https://raw.githubusercontent.com/openwarpkit/warpscout-android/android/schema/warpscout-v1.schema.json",
+        "$schema":"https://example.com/warpscout-v1.schema.json",
         "version":1,
         "proto":"masque",
         "total":2,
