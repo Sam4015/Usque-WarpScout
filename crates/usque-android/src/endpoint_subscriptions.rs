@@ -791,15 +791,18 @@ pub(crate) fn command(
             report_json,
         } => {
             let epoch = store_epoch();
-            let name = validate_subscription_name(&name).map_err(|error| error.code().to_owned())?;
+            let name = validate_subscription_name(&name)
+                .map_err(|error| error.code().to_owned())?;
             let parsed = parse_warpscout_report(report_json.as_bytes())
                 .map_err(|error| error.code().to_owned())?;
             let root: Value = serde_json::from_str(&report_json)
                 .map_err(|_| SubscriptionError::InvalidBody.code().to_owned())?;
             let report = if root.get("event").and_then(Value::as_str) == Some("done") {
-                root.get("result").ok_or_else(|| SubscriptionError::InvalidBody.code().to_owned())?
-            } else if root.get("report").is_some_and(Value::is_object) {
-                root.get("report").ok_or_else(|| SubscriptionError::InvalidBody.code().to_owned())?
+                root.get("result")
+                    .ok_or_else(|| SubscriptionError::InvalidBody.code().to_owned())?
+            } else if root.get("report").is_some_and(|value| value.is_object()) {
+                root.get("report")
+                    .ok_or_else(|| SubscriptionError::InvalidBody.code().to_owned())?
             } else {
                 &root
             };
@@ -840,12 +843,16 @@ pub(crate) fn command(
                 name,
                 url: imported_url.to_owned(),
                 account_tier,
-                auto_refresh: usque_core::endpoint_subscriptions::SubscriptionRefreshInterval::Off,
+                auto_refresh:
+                    usque_core::endpoint_subscriptions::SubscriptionRefreshInterval::Off,
                 last_refreshed_at_unix_ms: Some(now_ms),
                 next_refresh_at_unix_ms: None,
                 last_refresh_error: None,
                 skipped_line_count: parsed.skipped_line_count,
-                selected_endpoint_id: parsed.endpoints.first().map(|endpoint| endpoint.id.clone()),
+                selected_endpoint_id: parsed
+                    .endpoints
+                    .first()
+                    .map(|endpoint| endpoint.id.clone()),
                 endpoints: parsed.endpoints,
                 retained_missing_endpoint: None,
             };
