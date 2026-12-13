@@ -352,13 +352,19 @@ fn warpscout_json_import_keeps_working_masque_endpoints_and_quality_notes() {
 
     let parsed = parse_warpscout_report(report.as_bytes()).unwrap();
     assert_eq!(parsed.endpoints.len(), 2);
-    assert_eq!(parsed.endpoints[0].host, SubscriptionEndpointHost::Ipv4("162.159.193.10".parse().unwrap()));
+    assert_eq!(
+        parsed.endpoints[0].host,
+        SubscriptionEndpointHost::Ipv4("162.159.193.10".parse().unwrap())
+    );
     assert_eq!(parsed.endpoints[0].port, Some(2408));
     assert!(parsed.endpoints[0].note.contains("HEL"));
     assert!(parsed.endpoints[0].note.contains("Helsinki"));
     assert!(parsed.endpoints[0].note.contains("9 ms"));
     assert!(parsed.endpoints[0].note.contains("100.5 Mbps"));
-    assert_eq!(parsed.endpoints[1].host, SubscriptionEndpointHost::Ipv6("2606:4700:103::2".parse().unwrap()));
+    assert_eq!(
+        parsed.endpoints[1].host,
+        SubscriptionEndpointHost::Ipv6("2606:4700:103::2".parse().unwrap())
+    );
     assert_eq!(parsed.skipped_line_count, 0);
 }
 
@@ -389,7 +395,13 @@ fn warpscout_json_import_accepts_android_wrapper_and_rejects_non_masque() {
         "torn":[]
     }"#;
     let wrapped = format!(r#"{{"format":"json","report":{report}}}"#);
-    assert_eq!(parse_warpscout_report(wrapped.as_bytes()).unwrap().endpoints.len(), 1);
+    assert_eq!(
+        parse_warpscout_report(wrapped.as_bytes())
+            .unwrap()
+            .endpoints
+            .len(),
+        1
+    );
 
     let unsupported = report.replace(r#""proto":"masque-h2""#, r#""proto":"awg""#);
     assert_eq!(
