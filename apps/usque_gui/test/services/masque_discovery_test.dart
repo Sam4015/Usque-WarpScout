@@ -34,6 +34,12 @@ void main() {
 
       expect(report['proto'], 'masque-h2');
       expect(working, hasLength(20 * MasqueDiscovery.ports.length));
+      for (final row in working) {
+        final value = row! as Map<String, Object?>;
+        final ip = value['ip']! as String;
+        final endpoint = value['endpoint']! as String;
+        if (ip.contains(':')) expect(endpoint, startsWith('[$ip]:'));
+      }
       expect(addresses.where((ip) => ip.startsWith('162.159.198.')), hasLength(5));
       expect(addresses.where((ip) => ip.startsWith('162.159.199.')), hasLength(5));
       expect(addresses.where((ip) => ip.startsWith('2606:4700:103:0:')), hasLength(5));
