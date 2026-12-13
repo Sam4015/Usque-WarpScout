@@ -175,7 +175,7 @@ pub fn canonical_public_domain(raw: &str) -> Option<String> {
     }
     if matches!(
         tld,
-        "localhost" | "local" | "internal" | "localdomain" | "home" | "lan" | "arpa" | "onion"
+        "localhost" | "local" | "internal" | "localdomain" | "home" | "lan" | "arpa" | "onion" | "invalid"
     ) {
         return None;
     }
