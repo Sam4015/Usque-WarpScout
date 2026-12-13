@@ -1080,6 +1080,19 @@ void main() {
         section: AppSection.settings,
       );
       final row = find.byKey(const ValueKey('settings-endpoint-subscriptions'));
+      app.endpointSubscriptions.setCapabilities(const EngineCapabilities());
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+
+      app.endpointSubscriptions.setCapabilities(
+        const EngineCapabilities(
+          endpointSubscriptions: true,
+          endpointSubscriptionDomainEndpoints: true,
+          endpointSubscriptionProbe: true,
+          endpointSubscriptionConnectedTunProbe: true,
+        ),
+      );
+      await tester.pumpAndSettle();
       expect(row, findsOneWidget);
       await tester.ensureVisible(row);
       await tester.tap(row);
