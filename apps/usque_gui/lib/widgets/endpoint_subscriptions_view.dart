@@ -840,22 +840,23 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                 label: Text(strings.get('sub_import_warpscout')),
               ),
               OutlinedButton.icon(
-              key: const ValueKey('subscription-scan-masque'),
-              onPressed: _scanInProgress || subs.busy || subs.probeRunning
-                  ? null
-                  : () => _scanMasque(activeTier),
-              icon: _scanInProgress
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(LucideIcons.search, size: 18),
-              label: Text(
-                strings.get(
-                  _scanInProgress
-                      ? 'sub_scan_masque_running'
-                      : 'sub_scan_masque',
+                key: const ValueKey('subscription-scan-masque'),
+                onPressed: _scanInProgress || subs.busy || subs.probeRunning
+                    ? null
+                    : () => _scanMasque(activeTier),
+                icon: _scanInProgress
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(LucideIcons.search, size: 18),
+                label: Text(
+                  strings.get(
+                    _scanInProgress
+                        ? 'sub_scan_masque_running'
+                        : 'sub_scan_masque',
+                  ),
                 ),
               ),
             ],
