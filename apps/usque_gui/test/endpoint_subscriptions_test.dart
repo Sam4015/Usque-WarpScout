@@ -1022,16 +1022,21 @@ void main() {
   );
 
   testWidgets(
-    'Home EndpointSubscriptionHomeLink is hidden when inactive and opens quick-switch dialog when active',
+    'Home exposes endpoint management before subscription activation and quick-switches when active',
     (tester) async {
       final engine = SubscriptionTestEngine();
       addTearDown(engine.closeEvents);
       final app = await _pumpSubApp(tester, engine, section: AppSection.home);
-      expect(
-        find.byKey(const ValueKey('home-endpoint-subscription')),
-        findsNothing,
-      );
+      final row = find.byKey(const ValueKey('home-endpoint-subscription'));
+      expect(row, findsOneWidget);
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(app.section, AppSection.profiles);
+      expect(app.profilesTab, ProfilesTab.subscriptions);
 
+      app.selectSection(AppSection.home);
+      await tester.pumpAndSettle();
       final result = await app.endpointSubscriptions.selectEndpoint(
         subscriptionId: 'sub-free-a',
         endpointId: 'ep-1',
@@ -1040,7 +1045,6 @@ void main() {
       await app.flushProfileWrites();
       await tester.pumpAndSettle();
 
-      final row = find.byKey(const ValueKey('home-endpoint-subscription'));
       expect(row, findsOneWidget);
       await tester.ensureVisible(row);
       await tester.tap(row);
@@ -1063,6 +1067,48 @@ void main() {
       expect(app.section, AppSection.profiles);
       expect(app.profilesTab, ProfilesTab.subscriptions);
     },
+  );
+
+  testWidgets(
+    'Settings exposes endpoint discovery and opens the shared subscriptions UI',
+    (tester) async {
+      final engine = SubscriptionTestEngine();
+      addTearDown(engine.closeEvents);
+      final app = await _pumpSubApp(
+        tester,
+        engine,
+        section: AppSection.settings,
+      );
+      final row = find.byKey(const ValueKey('settings-endpoint-subscriptions'));
+      app.endpointSubscriptions.setCapabilities(const EngineCapabilities());
+      await tester.pumpAndSettle();
+      expect(row, findsNothing);
+
+      app.endpointSubscriptions.setCapabilities(
+        const EngineCapabilities(
+          endpointSubscriptions: true,
+          endpointSubscriptionDomainEndpoints: true,
+          endpointSubscriptionProbe: true,
+          endpointSubscriptionConnectedTunProbe: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(row, findsOneWidget);
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(app.section, AppSection.profiles);
+      expect(app.profilesTab, ProfilesTab.subscriptions);
+      expect(
+        find.byKey(const ValueKey('subscription-scan-masque')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('subscription-import-warpscout')),
+        findsOneWidget,
+      );
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
   testWidgets(
