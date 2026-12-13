@@ -1379,12 +1379,18 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
         : ValueKey('sub-endpoint-${ep.id}');
 
     final showProbeStatus = probe != null || probingThisEndpoint;
+    // In INCLUDE mode Android deliberately excludes Usque itself from the
+    // VPN. A Dart Socket would then bypass the tunnel and report the wrong
+    // endpoint, so do not offer a misleading Telegram result.
+    final telegramExcludedByPerApp =
+        app.perAppProxy.mode == PerAppMode.include;
     final canTestTelegram =
         isActive &&
         app.activeProfile.endpointSubscriptionId == sub.id &&
         sub.activeEndpoint?.endpoint.id == ep.id &&
         app.snapshot.isConnected &&
         app.activeProfile.mode == OperatingMode.vpn &&
+        !telegramExcludedByPerApp &&
         !app.busy &&
         !telegramTesting;
     // The activation row and its probe/pin buttons are siblings: TalkBack and
@@ -1493,7 +1499,9 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
           IconButton(
             key: ValueKey('sub-endpoint-telegram-${ep.id}'),
             tooltip: strings.get(
-              canTestTelegram
+              telegramExcludedByPerApp
+                  ? 'sub_telegram_per_app_excluded'
+                  : canTestTelegram
                   ? 'sub_telegram_test'
                   : 'sub_telegram_requires_active',
             ),
