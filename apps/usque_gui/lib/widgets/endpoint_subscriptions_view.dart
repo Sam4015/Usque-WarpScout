@@ -1108,13 +1108,7 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                   _relativeUpdated(strings, focused.lastRefreshedAtUnixMs),
                 ),
                 if (focused.importedFromWarpScout)
-                  HintText(
-                    strings.get(
-                      focused.name.startsWith('Usque MASQUE ')
-                          ? 'sub_warpscout_source'
-                          : 'sub_warpscout_imported_source',
-                    ),
-                  )
+                  HintText(strings.get('sub_warpscout_source'))
                 else
                   HintText(_refreshLabel(strings, focused.autoRefresh)),
                 if (focused.skippedLineCount > 0)
