@@ -10,6 +10,7 @@ import '../core/usque_theme.dart';
 import '../models/app_models.dart';
 import '../models/endpoint_subscriptions.dart';
 import '../services/engine_client.dart';
+import '../services/telegram_connectivity_probe.dart';
 import '../state/app_controller.dart';
 import 'common.dart';
 import 'endpoint_subscription_dialog.dart';
@@ -41,6 +42,10 @@ class EndpointSubscriptionsView extends StatefulWidget {
 class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
   String? _focusedSubscriptionId;
   String _searchQuery = '';
+  bool _scanInProgress = false;
+  final Map<String, TelegramConnectivityResult> _telegramResults =
+      <String, TelegramConnectivityResult>{};
+  final Set<String> _telegramTesting = <String>{};
   _EndpointFilter _filter = _EndpointFilter.all;
   _EndpointSort _sort = _EndpointSort.defaultOrder;
   final TextEditingController _searchController = TextEditingController();
@@ -329,10 +334,9 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     }
   }
 
-  Future<void> _importWarpScoutReport(
-    EndpointSubscriptionTier? activeTier,
-  ) async {
+  Future<void> _scanMasque(EndpointSubscriptionTier? activeTier) async {
     final strings = app.strings;
+    final subs = app.endpointSubscriptions;
     if (activeTier == null) {
       ScaffoldMessenger.maybeOf(context)
         ?..hideCurrentSnackBar()
@@ -341,68 +345,49 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
         );
       return;
     }
-    if (app.endpointSubscriptions.busy) return;
+    if (_scanInProgress || subs.busy || subs.probeRunning) return;
 
+    setState(() => _scanInProgress = true);
     try {
-      final picked = await pickWarpScoutReportFile();
-      if (!mounted || picked == null) return;
-      if (picked.errorCode case final code?) {
+      final prepared = await subs.prepareMasqueScan(accountTier: activeTier);
+      if (!mounted) return;
+      if (prepared.errorCode case final code?) {
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(content: Text(strings.subscriptionErrorLabel(code))),
-          );
-        return;
-      }
-      final reportJson = picked.reportJson;
-      if (reportJson == null) {
-        ScaffoldMessenger.maybeOf(context)
-          ?..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                strings.subscriptionErrorLabel('SUBSCRIPTION_INVALID_BODY'),
-              ),
-            ),
           );
         return;
       }
 
-      final rawName = picked.name.trim();
-      final fileLabel = rawName.toLowerCase().endsWith('.json')
-          ? rawName.substring(0, rawName.length - 5).trim()
-          : rawName;
-      final proposedName = fileLabel.isEmpty
-          ? 'WarpScout'
-          : 'WarpScout · $fileLabel';
-      final name = String.fromCharCodes(proposedName.runes.take(64));
-      final result = await app.endpointSubscriptions.importWarpScoutReport(
-        name: name,
-        reportJson: reportJson,
-        accountTier: activeTier,
-      );
-      if (!mounted) return;
-      if (result.subscription case final imported?) {
-        setState(() => _focusedSubscriptionId = imported.id);
+      for (final subscription in prepared.subscriptions) {
+        if (!mounted) return;
+        setState(() => _focusedSubscriptionId = subscription.id);
+        final started = await subs.startProbe(subscription.id);
+        if (!mounted) return;
+        if (!started.started) {
+          if (started.errorCode case final code?) {
+            ScaffoldMessenger.maybeOf(context)
+              ?..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(content: Text(strings.subscriptionErrorLabel(code))),
+              );
+          }
+          return;
+        }
+        final completed = await _waitForProbeCompletion(subscription.id);
+        if (!mounted) return;
+        if (!completed ||
+            subs.activeProbeProgress?.state == EndpointProbeState.cancelled) {
+          break;
+        }
+      }
+
+      if (mounted) {
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(
-              content: Text(
-                strings
-                    .get('sub_import_success')
-                    .replaceAll(
-                      '{count}',
-                      imported.endpoints.length.toString(),
-                    ),
-              ),
-            ),
-          );
-      } else if (result.errorCode case final code?) {
-        ScaffoldMessenger.maybeOf(context)
-          ?..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(strings.subscriptionErrorLabel(code))),
+            SnackBar(content: Text(strings.get('sub_scan_done'))),
           );
       }
     } on Object {
@@ -416,6 +401,61 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
             ),
           ),
         );
+    } finally {
+      if (mounted) setState(() => _scanInProgress = false);
+    }
+  }
+
+  Future<bool> _waitForProbeCompletion(String subscriptionId) async {
+    final subs = app.endpointSubscriptions;
+    bool isTerminal() {
+      final progress = subs.activeProbeProgress;
+      return progress != null &&
+          progress.subscriptionId == subscriptionId &&
+          progress.state != EndpointProbeState.running;
+    }
+
+    if (isTerminal()) return true;
+    if (!subs.probeRunning) return false;
+
+    final completer = Completer<bool>();
+    void listener() {
+      if (!isTerminal()) return;
+      final progress = subs.activeProbeProgress!;
+      if (!completer.isCompleted) {
+        completer.complete(progress.state == EndpointProbeState.completed);
+      }
+    }
+
+    subs.addListener(listener);
+    try {
+      return await completer.future.timeout(
+        const Duration(minutes: 5),
+        onTimeout: () => false,
+      );
+    } finally {
+      subs.removeListener(listener);
+    }
+  }
+
+  Future<void> _testTelegram(SubscriptionEndpoint endpoint) async {
+    if (app.activeProfile.mode != OperatingMode.vpn ||
+        !app.snapshot.isConnected) {
+      return;
+    }
+    setState(() => _telegramTesting.add(endpoint.id));
+    try {
+      final result = await TelegramConnectivityProbe.check();
+      if (!mounted) return;
+      setState(() => _telegramResults[endpoint.id] = result);
+    } on Object {
+      if (!mounted) return;
+      setState(
+        () => _telegramResults[endpoint.id] =
+            const TelegramConnectivityResult(reachable: false),
+      );
+    } finally {
+      if (mounted) setState(() => _telegramTesting.remove(endpoint.id));
     }
   }
 
@@ -561,14 +601,24 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                 ),
                 if (Theme.of(context).platform == TargetPlatform.android)
                   OutlinedButton.icon(
-                    key: const ValueKey('subscription-import-warpscout'),
-                    onPressed: subs.busy
+                    key: const ValueKey('subscription-scan-masque'),
+                    onPressed: _scanInProgress || subs.busy || subs.probeRunning
                         ? null
-                        : () => _importWarpScoutReport(
-                            app.activeAccountSubscriptionTier,
-                          ),
-                    icon: const Icon(LucideIcons.fileJson, size: 18),
-                    label: Text(strings.get('sub_import_warpscout')),
+                        : () => _scanMasque(app.activeAccountSubscriptionTier),
+                    icon: _scanInProgress
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(LucideIcons.search, size: 18),
+                    label: Text(
+                      strings.get(
+                        _scanInProgress
+                            ? 'sub_scan_masque_running'
+                            : 'sub_scan_masque',
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -665,12 +715,24 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: OutlinedButton.icon(
-              key: const ValueKey('subscription-import-warpscout'),
-              onPressed: subs.busy
+              key: const ValueKey('subscription-scan-masque'),
+              onPressed: _scanInProgress || subs.busy || subs.probeRunning
                   ? null
-                  : () => _importWarpScoutReport(activeTier),
-              icon: const Icon(LucideIcons.fileJson, size: 18),
-              label: Text(strings.get('sub_import_warpscout')),
+                  : () => _scanMasque(activeTier),
+              icon: _scanInProgress
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(LucideIcons.search, size: 18),
+              label: Text(
+                strings.get(
+                  _scanInProgress
+                      ? 'sub_scan_masque_running'
+                      : 'sub_scan_masque',
+                ),
+              ),
             ),
           ),
         ],
@@ -690,6 +752,8 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                   focused.id,
                   retained.id,
                 ),
+                telegramResult: _telegramResults[retained.id],
+                telegramTesting: _telegramTesting.contains(retained.id),
                 connectedTunProbeBlocked: connectedTunProbeBlocked,
               ),
             for (final ep in endpoints)
@@ -702,6 +766,8 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                 canActivate: canActivate,
                 probe: probeResults[ep.id],
                 probingThisEndpoint: subs.isProbingEndpoint(focused.id, ep.id),
+                telegramResult: _telegramResults[ep.id],
+                telegramTesting: _telegramTesting.contains(ep.id),
                 connectedTunProbeBlocked: connectedTunProbeBlocked,
               ),
             if (isFocusedActive)
@@ -1162,6 +1228,8 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     required bool canActivate,
     required EndpointProbeResult? probe,
     required bool probingThisEndpoint,
+    required TelegramConnectivityResult? telegramResult,
+    required bool telegramTesting,
     required bool connectedTunProbeBlocked,
   }) {
     final strings = app.strings;
@@ -1245,6 +1313,15 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                         probe: probe,
                         probingThisSub: probingThisEndpoint,
                       ),
+                    if (telegramTesting)
+                      Text(
+                        strings.get('sub_telegram_checking'),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      )
+                    else if (telegramResult case final result?)
+                      _buildTelegramStatus(context, strings, result),
                   ],
                 ),
                 if (removedUpstream) ...[
@@ -1270,6 +1347,25 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                 ? () => _startProbe(sub, endpointIds: [ep.id])
                 : null,
             icon: const Icon(LucideIcons.activity, size: 17),
+          ),
+        if (!removedUpstream &&
+            Theme.of(context).platform == TargetPlatform.android)
+          IconButton(
+            key: ValueKey('sub-endpoint-telegram-${ep.id}'),
+            tooltip: strings.get('sub_telegram_requires_active'),
+            onPressed: isActive &&
+                    app.snapshot.isConnected &&
+                    app.activeProfile.mode == OperatingMode.vpn &&
+                    !telegramTesting
+                ? () => _testTelegram(ep)
+                : null,
+            icon: telegramTesting
+                ? const SizedBox(
+                    width: 17,
+                    height: 17,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(LucideIcons.send, size: 17),
           ),
         if (!removedUpstream)
           IconButton(
@@ -1312,6 +1408,30 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
           ),
         ),
         child: rowContent,
+      ),
+    );
+  }
+
+  Widget _buildTelegramStatus(
+    BuildContext context,
+    AppStrings strings,
+    TelegramConnectivityResult result,
+  ) {
+    final reachable = result.reachable;
+    final label = reachable
+        ? strings
+              .get('sub_telegram_reachable')
+              .replaceAll('{ms}', '${result.latencyMs ?? 0}')
+              .replaceAll('{dc}', result.dataCenter ?? '')
+        : strings.get('sub_telegram_unavailable');
+    return Text(
+      label,
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+        color: statusToneColor(
+          context,
+          reachable ? StatusTone.success : StatusTone.danger,
+        ),
+        fontWeight: FontWeight.w600,
       ),
     );
   }
