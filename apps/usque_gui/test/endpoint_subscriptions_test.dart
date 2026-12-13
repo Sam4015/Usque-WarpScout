@@ -1090,7 +1090,12 @@ void main() {
       expect(app.section, AppSection.profiles);
       expect(app.profilesTab, ProfilesTab.subscriptions);
       expect(find.byKey(const ValueKey('subscription-scan-masque')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('subscription-import-warpscout')),
+        findsOneWidget,
+      );
     },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
   testWidgets(
