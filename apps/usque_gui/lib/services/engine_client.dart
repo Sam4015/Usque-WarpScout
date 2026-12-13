@@ -208,10 +208,7 @@ Future<WarpScoutReportFile?> pickWarpScoutReportFile() async {
   }
   if (bytes.length > warpScoutReportMaxBytes) {
     _wipeIfMutable(bytes);
-    return WarpScoutReportFile(
-      name: name,
-      errorCode: 'SUBSCRIPTION_TOO_LARGE',
-    );
+    return WarpScoutReportFile(name: name, errorCode: 'SUBSCRIPTION_TOO_LARGE');
   }
   try {
     final report = utf8.decode(bytes, allowMalformed: false);
