@@ -1045,7 +1045,6 @@ void main() {
       await app.flushProfileWrites();
       await tester.pumpAndSettle();
 
-      final row = find.byKey(const ValueKey('home-endpoint-subscription'));
       expect(row, findsOneWidget);
       await tester.ensureVisible(row);
       await tester.tap(row);
