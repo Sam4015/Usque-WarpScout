@@ -1022,16 +1022,21 @@ void main() {
   );
 
   testWidgets(
-    'Home EndpointSubscriptionHomeLink is hidden when inactive and opens quick-switch dialog when active',
+    'Home exposes endpoint management before subscription activation and quick-switches when active',
     (tester) async {
       final engine = SubscriptionTestEngine();
       addTearDown(engine.closeEvents);
       final app = await _pumpSubApp(tester, engine, section: AppSection.home);
-      expect(
-        find.byKey(const ValueKey('home-endpoint-subscription')),
-        findsNothing,
-      );
+      final row = find.byKey(const ValueKey('home-endpoint-subscription'));
+      expect(row, findsOneWidget);
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(app.section, AppSection.profiles);
+      expect(app.profilesTab, ProfilesTab.subscriptions);
 
+      app.selectSection(AppSection.home);
+      await tester.pumpAndSettle();
       final result = await app.endpointSubscriptions.selectEndpoint(
         subscriptionId: 'sub-free-a',
         endpointId: 'ep-1',
@@ -1062,6 +1067,29 @@ void main() {
       await tester.pumpAndSettle();
       expect(app.section, AppSection.profiles);
       expect(app.profilesTab, ProfilesTab.subscriptions);
+    },
+  );
+
+  testWidgets(
+    'Settings exposes endpoint discovery and opens the shared subscriptions UI',
+    (tester) async {
+      final engine = SubscriptionTestEngine();
+      addTearDown(engine.closeEvents);
+      final app = await _pumpSubApp(
+        tester,
+        engine,
+        section: AppSection.settings,
+      );
+      final row = find.byKey(
+        const ValueKey('settings-endpoint-subscriptions'),
+      );
+      expect(row, findsOneWidget);
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(app.section, AppSection.profiles);
+      expect(app.profilesTab, ProfilesTab.subscriptions);
+      expect(find.byKey(const ValueKey('subscription-scan-masque')), findsOneWidget);
     },
   );
 
