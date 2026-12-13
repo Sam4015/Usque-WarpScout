@@ -310,7 +310,6 @@ fn interrupted_delete_leaves_the_catalog_entry_retryable_and_the_account_unbound
     assert!(store.load_or_default().unwrap().subscriptions.is_empty());
 }
 
-
 #[test]
 fn warpscout_json_import_keeps_working_masque_endpoints_and_quality_notes() {
     let report = r#"{
@@ -442,7 +441,6 @@ fn warpscout_json_import_rejects_private_or_unusable_targets() {
         SubscriptionError::Empty
     );
 }
-
 
 #[test]
 fn warpscout_import_is_a_local_snapshot_with_a_fixed_transport() {
