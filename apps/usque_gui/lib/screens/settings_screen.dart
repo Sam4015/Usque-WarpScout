@@ -190,6 +190,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ContentGroup(
                   title: strings.get('tools_group'),
                   children: [
+                    if (controller.endpointSubscriptions.supported)
+                      LinkRow(
+                        key: const ValueKey('settings-endpoint-subscriptions'),
+                        icon: LucideIcons.globe,
+                        title: strings.get('sub_title'),
+                        subtitle: strings.get('sub_settings_subtitle'),
+                        onTap: controller.openEndpointSubscriptions,
+                      ),
                     if (controller.engineCapabilities?.networkQuality ?? false)
                       LinkRow(
                         icon: LucideIcons.gauge,
