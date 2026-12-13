@@ -44,6 +44,16 @@ to logs, error strings, or exported diagnostics.
 - 刷新时自动保留既有星标收藏；若上游移除了当前正在使用的端点，Usque 会保留该运行快照并标记“已不在最新订阅中”，直到用户手动切换；
 - 订阅 URL、备注和端点列表永不写入日志、报错文本或诊断导出。
 
+## WarpScout JSON import / 导入 WarpScout 扫描报告
+
+On Android, **Profiles → Subscriptions → Import WarpScout report** accepts a JSON scan report exported by WarpScout for Android. It imports the report's working MASQUE endpoints, keeps the node, location, latency and speed details in each endpoint note, and preserves the report's protocol: `masque` selects HTTP/3 and `masque-h2` selects HTTP/2.
+
+Only WarpScout v1 MASQUE reports are accepted. WireGuard and AmneziaWG scan results are intentionally rejected because they cannot be dialed by Usque's MASQUE transport. Torn-down, private, reserved and duplicate endpoints are skipped. The imported inventory is a local snapshot with no remote refresh URL; import a new WarpScout JSON report to replace it. Activation remains bound to the currently verified WARP account tier and uses the existing Zero Trust confirmation flow.
+
+在 Android 的 **配置 → 端点订阅 → 导入 WarpScout 报告** 中，可以选择 WarpScout for Android 导出的 JSON 扫描报告。应用会导入可用的 MASQUE 端点，并在备注中保留节点、位置、延迟和速度信息；协议也会保留：`masque` 使用 HTTP/3，`masque-h2` 使用 HTTP/2。
+
+仅接受 WarpScout v1 的 MASQUE 报告。WireGuard 和 AmneziaWG 扫描结果不能由 Usque 的 MASQUE 传输连接，因此会被拒绝。已中断、私有、保留地址和重复端点会被跳过。导入结果保存在本机，不提供远程自动刷新；重新扫描后再次导入 JSON 即可更新。启用时仍会校验当前已验证的 WARP 账号类型，并沿用 Zero Trust 风险确认流程。
+
 ## Account isolation, scenes, and Home quick-switch / 账号隔离、场景与首页联动
 
 1. **1:1 tier matching (Schema 30)**: Consumer Free, Consumer WARP+, and each
