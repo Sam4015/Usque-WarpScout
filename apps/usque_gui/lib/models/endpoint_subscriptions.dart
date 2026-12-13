@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+const warpScoutImportedUrlH3 = 'https://warpscout-import.invalid/masque-h3';
+const warpScoutImportedUrlH2 = 'https://warpscout-import.invalid/masque-h2';
+
 /// Account tier a subscription belongs to. Strictly single-select per
 /// subscription and matched 1:1 against the active account.
 enum EndpointSubscriptionTier {
@@ -232,6 +235,9 @@ class EndpointSubscription {
   final String revision;
   final String name;
   final String url;
+  bool get importedFromWarpScout =>
+      url == warpScoutImportedUrlH3 || url == warpScoutImportedUrlH2;
+  bool get warpScoutUsesHttp2 => url == warpScoutImportedUrlH2;
   final EndpointSubscriptionTier accountTier;
   final SubscriptionRefreshInterval autoRefresh;
   final int? lastRefreshedAtUnixMs;
