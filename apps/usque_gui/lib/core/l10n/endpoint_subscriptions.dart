@@ -20,14 +20,12 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Search for MASQUE H3/H2 endpoints directly in Usque or add a public HTTPS endpoint list.',
     'sub_import_warpscout': 'Import WarpScout report',
-    'sub_warpscout_source':
-        'Built-in Usque MASQUE scan · rerun the scan to retest these candidates',
+    'sub_warpscout_source': 'MASQUE scan/import · rescan or import a fresh report to update.',
     'sub_scan_masque': 'Find MASQUE H3/H2',
     'sub_scan_masque_running': 'Scanning H3/H2…',
     'sub_scan_done': 'MASQUE scan finished. Reachable endpoints are marked with latency.',
     'sub_telegram_test': 'Check Telegram through this endpoint',
-    'sub_telegram_requires_active':
-        'Activate this endpoint and connect in VPN mode before checking Telegram.',
+    'sub_telegram_requires_active': 'Activate this endpoint and connect in VPN mode before checking Telegram.',
     'sub_telegram_checking': 'Checking Telegram…',
     'sub_telegram_reachable': 'Telegram available · {ms} ms · {dc}',
     'sub_telegram_unavailable': 'Telegram unavailable through this endpoint',
@@ -131,7 +129,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         '导入 HTTPS 纯文本 MASQUE 端点列表（支持 IPv4:端口@备注、[IPv6]:端口@备注 或 域名:端口@备注）。',
     'sub_import_warpscout': '导入 WarpScout 报告',
-    'sub_warpscout_source': '本地从 WarpScout 导入 · 重新扫描后导入新报告即可更新',
+    'sub_warpscout_source': 'MASQUE 扫描/导入结果 · 重新扫描或导入新报告以更新。',
+    'sub_scan_masque': '查找 MASQUE H3/H2',
+    'sub_scan_masque_running': '正在扫描 H3/H2…',
+    'sub_scan_done': 'MASQUE 扫描完成。可连接的端点会显示延迟。',
+    'sub_telegram_test': '通过此端点检查 Telegram',
+    'sub_telegram_requires_active': '请先激活此端点并在 VPN 模式下连接，再检查 Telegram。',
+    'sub_telegram_checking': '正在检查 Telegram…',
+    'sub_telegram_reachable': 'Telegram 可用 · {ms} 毫秒 · {dc}',
+    'sub_telegram_unavailable': '通过此端点无法连接 Telegram',
     'sub_import_success': '已从 WarpScout 导入 {count} 个 MASQUE 端点。',
     'sub_err_unsupported_protocol':
         '这不是 MASQUE 扫描报告。请导入 WarpScout MASQUE H3 或 H2 报告。',
@@ -219,7 +225,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         '匯入 HTTPS 純文字 MASQUE 端點清單（支援 IPv4:埠@備註、[IPv6]:埠@備註 或 域名:埠@備註）。',
     'sub_import_warpscout': '匯入 WarpScout 報告',
-    'sub_warpscout_source': '由 WarpScout 本機匯入 · 重新掃描後匯入新報告即可更新',
+    'sub_warpscout_source': 'MASQUE 掃描／匯入結果 · 重新掃描或匯入新報告以更新。',
+    'sub_scan_masque': '尋找 MASQUE H3/H2',
+    'sub_scan_masque_running': '正在掃描 H3/H2…',
+    'sub_scan_done': 'MASQUE 掃描完成。可連線的端點會顯示延遲。',
+    'sub_telegram_test': '透過此端點檢查 Telegram',
+    'sub_telegram_requires_active': '請先啟用此端點並以 VPN 模式連線，再檢查 Telegram。',
+    'sub_telegram_checking': '正在檢查 Telegram…',
+    'sub_telegram_reachable': 'Telegram 可用 · {ms} 毫秒 · {dc}',
+    'sub_telegram_unavailable': '透過此端點無法連線 Telegram',
     'sub_import_success': '已從 WarpScout 匯入 {count} 個 MASQUE 端點。',
     'sub_err_unsupported_protocol':
         '這不是 MASQUE 掃描報告。請匯入 WarpScout MASQUE H3 或 H2 報告。',
@@ -307,7 +321,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         '匯入 HTTPS 純文字 MASQUE 端點清單（支援 IPv4:連接埠@備註、[IPv6]:連接埠@備註 或 網域:連接埠@備註）。',
     'sub_import_warpscout': '匯入 WarpScout 報告',
-    'sub_warpscout_source': '由 WarpScout 本機匯入 · 重新掃描後匯入新報告即可更新',
+    'sub_warpscout_source': 'MASQUE 掃描／匯入結果 · 重新掃描或匯入新報告以更新。',
+    'sub_scan_masque': '尋找 MASQUE H3/H2',
+    'sub_scan_masque_running': '正在掃描 H3/H2…',
+    'sub_scan_done': 'MASQUE 掃描完成。可連線的端點會顯示延遲。',
+    'sub_telegram_test': '透過此端點檢查 Telegram',
+    'sub_telegram_requires_active': '請先啟用此端點並以 VPN 模式連線，再檢查 Telegram。',
+    'sub_telegram_checking': '正在檢查 Telegram…',
+    'sub_telegram_reachable': 'Telegram 可用 · {ms} 毫秒 · {dc}',
+    'sub_telegram_unavailable': '透過此端點無法連線 Telegram',
     'sub_import_success': '已從 WarpScout 匯入 {count} 個 MASQUE 端點。',
     'sub_err_unsupported_protocol':
         '這不是 MASQUE 掃描報告。請匯入 WarpScout MASQUE H3 或 H2 報告。',
@@ -396,7 +418,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'HTTPS プレーンテキストの MASQUE リスト（IPv4:Port@備考、[IPv6]:Port@備考、Domain:Port@備考）を取り込みます。',
     'sub_import_warpscout': 'WarpScout レポートをインポート',
-    'sub_warpscout_source': 'WarpScout からローカルにインポート · 新しいスキャンレポートを取り込むと更新されます',
+    'sub_warpscout_source': 'MASQUE のスキャン／インポート結果 · 再スキャンするか新しいレポートをインポートして更新します。',
+    'sub_scan_masque': 'MASQUE H3/H2 を検索',
+    'sub_scan_masque_running': 'H3/H2 をスキャン中…',
+    'sub_scan_done': 'MASQUE スキャンが完了しました。接続可能なエンドポイントには遅延が表示されます。',
+    'sub_telegram_test': 'このエンドポイント経由で Telegram を確認',
+    'sub_telegram_requires_active': 'Telegram を確認する前に、このエンドポイントを有効にして VPN モードで接続してください。',
+    'sub_telegram_checking': 'Telegram を確認中…',
+    'sub_telegram_reachable': 'Telegram 接続可能 · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'このエンドポイント経由では Telegram に接続できません',
     'sub_import_success': 'WarpScout から MASQUE エンドポイントを {count} 件インポートしました。',
     'sub_err_unsupported_protocol':
         'MASQUE スキャンレポートではありません。WarpScout の MASQUE H3 または H2 レポートを選択してください。',
@@ -485,7 +515,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'HTTPS 일반 텍스트 MASQUE 목록(IPv4:포트@메모, [IPv6]:포트@메모, 도메인:포트@메모)을 가져옵니다.',
     'sub_import_warpscout': 'WarpScout 보고서 가져오기',
-    'sub_warpscout_source': 'WarpScout에서 로컬로 가져옴 · 새 스캔 보고서를 가져오면 업데이트됩니다',
+    'sub_warpscout_source': 'MASQUE 검색/가져오기 결과 · 다시 검색하거나 새 보고서를 가져와 업데이트하세요.',
+    'sub_scan_masque': 'MASQUE H3/H2 찾기',
+    'sub_scan_masque_running': 'H3/H2 검색 중…',
+    'sub_scan_done': 'MASQUE 검색이 완료되었습니다. 연결 가능한 엔드포인트에 지연 시간이 표시됩니다.',
+    'sub_telegram_test': '이 엔드포인트를 통해 Telegram 확인',
+    'sub_telegram_requires_active': 'Telegram을 확인하기 전에 이 엔드포인트를 활성화하고 VPN 모드로 연결하세요.',
+    'sub_telegram_checking': 'Telegram 확인 중…',
+    'sub_telegram_reachable': 'Telegram 사용 가능 · {ms} ms · {dc}',
+    'sub_telegram_unavailable': '이 엔드포인트를 통한 Telegram 연결 불가',
     'sub_import_success': 'WarpScout에서 MASQUE 엔드포인트 {count}개를 가져왔습니다.',
     'sub_err_unsupported_protocol':
         'MASQUE 스캔 보고서가 아닙니다. WarpScout MASQUE H3 또는 H2 보고서를 가져오세요.',
@@ -576,8 +614,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Importa listas MASQUE en texto plano HTTPS (IPv4:Puerto@Nota, [IPv6]:Puerto@Nota o Dominio:Puerto@Nota).',
     'sub_import_warpscout': 'Importar informe de WarpScout',
-    'sub_warpscout_source':
-        'Importado localmente desde WarpScout · importa un nuevo informe para actualizarlo',
+    'sub_warpscout_source': 'Resultado de escaneo/importación MASQUE · vuelve a escanear o importa un informe nuevo para actualizar.',
+    'sub_scan_masque': 'Buscar MASQUE H3/H2',
+    'sub_scan_masque_running': 'Escaneando H3/H2…',
+    'sub_scan_done': 'Escaneo MASQUE finalizado. Los endpoints accesibles muestran su latencia.',
+    'sub_telegram_test': 'Comprobar Telegram a través de este endpoint',
+    'sub_telegram_requires_active': 'Activa este endpoint y conecta en modo VPN antes de comprobar Telegram.',
+    'sub_telegram_checking': 'Comprobando Telegram…',
+    'sub_telegram_reachable': 'Telegram disponible · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'Telegram no está disponible a través de este endpoint',
     'sub_import_success':
         'Se importaron {count} endpoints MASQUE de WarpScout.',
     'sub_err_unsupported_protocol':
@@ -680,8 +725,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Importe listas HTTPS em texto simples MASQUE (IPv4:Porta@Nota, [IPv6]:Porta@Nota ou Domínio:Porta@Nota).',
     'sub_import_warpscout': 'Importar relatório do WarpScout',
-    'sub_warpscout_source':
-        'Importado localmente do WarpScout · importe um novo relatório para atualizar',
+    'sub_warpscout_source': 'Resultado da verificação/importação MASQUE · execute outra verificação ou importe um novo relatório para atualizar.',
+    'sub_scan_masque': 'Encontrar MASQUE H3/H2',
+    'sub_scan_masque_running': 'Verificando H3/H2…',
+    'sub_scan_done': 'Verificação MASQUE concluída. Os endpoints acessíveis exibem a latência.',
+    'sub_telegram_test': 'Verificar o Telegram por este endpoint',
+    'sub_telegram_requires_active': 'Ative este endpoint e conecte no modo VPN antes de verificar o Telegram.',
+    'sub_telegram_checking': 'Verificando Telegram…',
+    'sub_telegram_reachable': 'Telegram disponível · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'Telegram indisponível por este endpoint',
     'sub_import_success': '{count} endpoints MASQUE importados do WarpScout.',
     'sub_err_unsupported_protocol':
         'Este não é um relatório de varredura MASQUE. Importe um relatório WarpScout MASQUE H3 ou H2.',
@@ -782,8 +834,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Importez une liste texte HTTPS MASQUE (IPv4:Port@Note, [IPv6]:Port@Note ou Domaine:Port@Note).',
     'sub_import_warpscout': 'Importer un rapport WarpScout',
-    'sub_warpscout_source':
-        'Importé localement depuis WarpScout · importez un nouveau rapport pour actualiser',
+    'sub_warpscout_source': 'Résultat d’analyse/d’importation MASQUE · relancez l’analyse ou importez un nouveau rapport pour actualiser.',
+    'sub_scan_masque': 'Rechercher MASQUE H3/H2',
+    'sub_scan_masque_running': 'Analyse H3/H2…',
+    'sub_scan_done': 'Analyse MASQUE terminée. La latence des points accessibles est affichée.',
+    'sub_telegram_test': 'Vérifier Telegram via ce point de terminaison',
+    'sub_telegram_requires_active': 'Activez ce point et connectez-vous en mode VPN avant de vérifier Telegram.',
+    'sub_telegram_checking': 'Vérification de Telegram…',
+    'sub_telegram_reachable': 'Telegram disponible · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'Telegram indisponible via ce point de terminaison',
     'sub_import_success':
         '{count} points de terminaison MASQUE importés depuis WarpScout.',
     'sub_err_unsupported_protocol':
@@ -885,8 +944,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Importeer HTTPS-tekstlijsten met MASQUE-eindpunten (IPv4:Poort@Notitie, [IPv6]:Poort@Notitie of Domein:Poort@Notitie).',
     'sub_import_warpscout': 'WarpScout-rapport importeren',
-    'sub_warpscout_source':
-        'Lokaal geïmporteerd uit WarpScout · importeer een nieuw rapport om bij te werken',
+    'sub_warpscout_source': 'MASQUE-scan-/importresultaat · scan opnieuw of importeer een nieuw rapport om bij te werken.',
+    'sub_scan_masque': 'MASQUE H3/H2 zoeken',
+    'sub_scan_masque_running': 'H3/H2 scannen…',
+    'sub_scan_done': 'MASQUE-scan voltooid. Bereikbare endpoints tonen hun latentie.',
+    'sub_telegram_test': 'Telegram via dit endpoint controleren',
+    'sub_telegram_requires_active': 'Activeer dit endpoint en verbind in VPN-modus voordat je Telegram controleert.',
+    'sub_telegram_checking': 'Telegram controleren…',
+    'sub_telegram_reachable': 'Telegram beschikbaar · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'Telegram is niet bereikbaar via dit endpoint',
     'sub_import_success':
         '{count} MASQUE-eindpunten geïmporteerd uit WarpScout.',
     'sub_err_unsupported_protocol':
@@ -986,8 +1052,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'HTTPS düz metin MASQUE listelerini içe aktarın (IPv4:Port@Not, [IPv6]:Port@Not veya AlanAdı:Port@Not).',
     'sub_import_warpscout': 'WarpScout raporunu içe aktar',
-    'sub_warpscout_source':
-        'WarpScout\'tan yerel olarak içe aktarıldı · güncellemek için yeni raporu içe aktarın',
+    'sub_warpscout_source': 'MASQUE tarama/içe aktarma sonucu · güncellemek için yeniden tarayın veya yeni rapor içe aktarın.',
+    'sub_scan_masque': 'MASQUE H3/H2 bul',
+    'sub_scan_masque_running': 'H3/H2 taranıyor…',
+    'sub_scan_done': 'MASQUE taraması tamamlandı. Erişilebilir uç noktaların gecikmesi gösterilir.',
+    'sub_telegram_test': 'Telegram'ı bu uç nokta üzerinden denetle',
+    'sub_telegram_requires_active': 'Telegram'ı denetlemeden önce bu uç noktayı etkinleştirip VPN modunda bağlanın.',
+    'sub_telegram_checking': 'Telegram denetleniyor…',
+    'sub_telegram_reachable': 'Telegram kullanılabilir · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'Telegram bu uç nokta üzerinden kullanılamıyor',
     'sub_import_success':
         'WarpScout\'tan {count} MASQUE uç noktası içe aktarıldı.',
     'sub_err_unsupported_protocol':
@@ -1088,14 +1161,12 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Ищите MASQUE H3/H2 прямо в Usque или добавьте публичный HTTPS-список конечных точек.',
     'sub_import_warpscout': 'Импортировать отчёт WarpScout',
-    'sub_warpscout_source':
-        'Встроенный поиск Usque · повторите сканирование, чтобы перепроверить узлы',
+    'sub_warpscout_source': 'Результат сканирования/импорта MASQUE · повторите сканирование или импортируйте новый отчёт для обновления.',
     'sub_scan_masque': 'Найти MASQUE H3/H2',
     'sub_scan_masque_running': 'Сканирование H3/H2…',
     'sub_scan_done': 'Поиск MASQUE завершён. Доступные узлы отмечены задержкой.',
     'sub_telegram_test': 'Проверить Telegram через эту точку',
-    'sub_telegram_requires_active':
-        'Сначала активируйте эту точку и подключитесь в режиме VPN.',
+    'sub_telegram_requires_active': 'Сначала активируйте эту точку и подключитесь в режиме VPN.',
     'sub_telegram_checking': 'Проверяем Telegram…',
     'sub_telegram_reachable': 'Telegram доступен · {ms} мс · {dc}',
     'sub_telegram_unavailable': 'Telegram недоступен через эту точку',
@@ -1196,8 +1267,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'فهرست‌های متنی HTTPS برای MASQUE را وارد کنید (IPv4:Port@Note، [IPv6]:Port@Note یا Domain:Port@Note).',
     'sub_import_warpscout': 'وارد کردن گزارش WarpScout',
-    'sub_warpscout_source':
-        'به‌صورت محلی از WarpScout وارد شده · برای به‌روزرسانی گزارش تازه‌ای وارد کنید',
+    'sub_warpscout_source': 'نتیجه اسکن/درون‌ریزی MASQUE · برای به‌روزرسانی دوباره اسکن کنید یا گزارش تازه‌ای وارد کنید.',
+    'sub_scan_masque': 'یافتن MASQUE H3/H2',
+    'sub_scan_masque_running': 'در حال اسکن H3/H2…',
+    'sub_scan_done': 'اسکن MASQUE پایان یافت. تأخیر نقاط پایانی در دسترس نمایش داده می‌شود.',
+    'sub_telegram_test': 'بررسی Telegram از طریق این نقطه پایانی',
+    'sub_telegram_requires_active': 'پیش از بررسی Telegram این نقطه پایانی را فعال کنید و در حالت VPN متصل شوید.',
+    'sub_telegram_checking': 'در حال بررسی Telegram…',
+    'sub_telegram_reachable': 'Telegram در دسترس است · {ms} میلی‌ثانیه · {dc}',
+    'sub_telegram_unavailable': 'Telegram از طریق این نقطه پایانی در دسترس نیست',
     'sub_import_success': '‏{count} نقطه پایانی MASQUE از WarpScout وارد شد.',
     'sub_err_unsupported_protocol':
         'این گزارش اسکن MASQUE نیست. گزارش WarpScout برای MASQUE H3 یا H2 را وارد کنید.',
@@ -1297,8 +1375,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'استورد قوائم MASQUE النصية عبر HTTPS (بصيغة IPv4:Port@Note أو [IPv6]:Port@Note أو Domain:Port@Note).',
     'sub_import_warpscout': 'استيراد تقرير WarpScout',
-    'sub_warpscout_source':
-        'تم الاستيراد محليًا من WarpScout · استورد تقريرًا جديدًا للتحديث',
+    'sub_warpscout_source': 'نتيجة فحص/استيراد MASQUE · أعد الفحص أو استورد تقريرًا جديدًا للتحديث.',
+    'sub_scan_masque': 'العثور على MASQUE H3/H2',
+    'sub_scan_masque_running': 'جارٍ فحص H3/H2…',
+    'sub_scan_done': 'اكتمل فحص MASQUE. تظهر أزمنة الاستجابة لنقاط النهاية المتاحة.',
+    'sub_telegram_test': 'اختبر Telegram عبر نقطة النهاية هذه',
+    'sub_telegram_requires_active': 'فعّل نقطة النهاية هذه واتصل بوضع VPN قبل اختبار Telegram.',
+    'sub_telegram_checking': 'جارٍ اختبار Telegram…',
+    'sub_telegram_reachable': 'Telegram متاح · {ms} مللي ثانية · {dc}',
+    'sub_telegram_unavailable': 'Telegram غير متاح عبر نقطة النهاية هذه',
     'sub_import_success': 'تم استيراد {count} نقطة MASQUE من WarpScout.',
     'sub_err_unsupported_protocol':
         'هذا ليس تقرير فحص MASQUE. استورد تقرير WarpScout لبروتوكول MASQUE H3 أو H2.',
@@ -1395,8 +1480,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Importieren Sie HTTPS-Klartextlisten für MASQUE (IPv4:Port@Notiz, [IPv6]:Port@Notiz oder Domain:Port@Notiz).',
     'sub_import_warpscout': 'WarpScout-Bericht importieren',
-    'sub_warpscout_source':
-        'Lokal aus WarpScout importiert · zum Aktualisieren einen neuen Bericht importieren',
+    'sub_warpscout_source': 'MASQUE-Scan-/Import-Ergebnis · erneut scannen oder einen neuen Bericht importieren.',
+    'sub_scan_masque': 'MASQUE H3/H2 suchen',
+    'sub_scan_masque_running': 'H3/H2 wird gescannt…',
+    'sub_scan_done': 'MASQUE-Scan abgeschlossen. Erreichbare Endpunkte zeigen ihre Latenz.',
+    'sub_telegram_test': 'Telegram über diesen Endpunkt prüfen',
+    'sub_telegram_requires_active': 'Aktiviere diesen Endpunkt und verbinde dich im VPN-Modus, bevor du Telegram prüfst.',
+    'sub_telegram_checking': 'Telegram wird geprüft…',
+    'sub_telegram_reachable': 'Telegram verfügbar · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'Telegram ist über diesen Endpunkt nicht verfügbar',
     'sub_import_success': '{count} MASQUE-Endpunkte aus WarpScout importiert.',
     'sub_err_unsupported_protocol':
         'Dies ist kein MASQUE-Scanbericht. Importiere einen WarpScout-MASQUE-H3- oder H2-Bericht.',
@@ -1497,8 +1589,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Impor daftar teks biasa MASQUE HTTPS (IPv4:Port@Catatan, [IPv6]:Port@Catatan, atau Domain:Port@Catatan).',
     'sub_import_warpscout': 'Impor laporan WarpScout',
-    'sub_warpscout_source':
-        'Diimpor secara lokal dari WarpScout · impor laporan baru untuk memperbarui',
+    'sub_warpscout_source': 'Hasil pemindaian/impor MASQUE · pindai ulang atau impor laporan baru untuk memperbarui.',
+    'sub_scan_masque': 'Cari MASQUE H3/H2',
+    'sub_scan_masque_running': 'Memindai H3/H2…',
+    'sub_scan_done': 'Pemindaian MASQUE selesai. Endpoint yang dapat dijangkau menampilkan latensinya.',
+    'sub_telegram_test': 'Periksa Telegram melalui endpoint ini',
+    'sub_telegram_requires_active': 'Aktifkan endpoint ini dan sambungkan dalam mode VPN sebelum memeriksa Telegram.',
+    'sub_telegram_checking': 'Memeriksa Telegram…',
+    'sub_telegram_reachable': 'Telegram tersedia · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'Telegram tidak tersedia melalui endpoint ini',
     'sub_import_success': '{count} endpoint MASQUE diimpor dari WarpScout.',
     'sub_err_unsupported_protocol':
         'Ini bukan laporan pemindaian MASQUE. Impor laporan WarpScout MASQUE H3 atau H2.',
@@ -1599,8 +1698,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Importa elenchi testuali HTTPS MASQUE (IPv4:Porta@Nota, [IPv6]:Porta@Nota o Dominio:Porta@Nota).',
     'sub_import_warpscout': 'Importa rapporto WarpScout',
-    'sub_warpscout_source':
-        'Importato localmente da WarpScout · importa un nuovo rapporto per aggiornare',
+    'sub_warpscout_source': 'Risultato scansione/importazione MASQUE · ripeti la scansione o importa un nuovo report per aggiornare.',
+    'sub_scan_masque': 'Trova MASQUE H3/H2',
+    'sub_scan_masque_running': 'Scansione H3/H2…',
+    'sub_scan_done': 'Scansione MASQUE completata. Gli endpoint raggiungibili mostrano la latenza.',
+    'sub_telegram_test': 'Verifica Telegram tramite questo endpoint',
+    'sub_telegram_requires_active': 'Attiva questo endpoint e connettiti in modalità VPN prima di verificare Telegram.',
+    'sub_telegram_checking': 'Verifica di Telegram…',
+    'sub_telegram_reachable': 'Telegram disponibile · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'Telegram non disponibile tramite questo endpoint',
     'sub_import_success': 'Importati {count} endpoint MASQUE da WarpScout.',
     'sub_err_unsupported_protocol':
         'Questo non è un rapporto di scansione MASQUE. Importa un rapporto WarpScout MASQUE H3 o H2.',
@@ -1700,8 +1806,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Importuj listy tekstowe HTTPS MASQUE (IPv4:Port@Notatka, [IPv6]:Port@Notatka lub Domena:Port@Notatka).',
     'sub_import_warpscout': 'Importuj raport WarpScout',
-    'sub_warpscout_source':
-        'Zaimportowano lokalnie z WarpScout · zaimportuj nowy raport, aby zaktualizować',
+    'sub_warpscout_source': 'Wynik skanowania/importu MASQUE · uruchom skanowanie ponownie lub zaimportuj nowy raport.',
+    'sub_scan_masque': 'Znajdź MASQUE H3/H2',
+    'sub_scan_masque_running': 'Skanowanie H3/H2…',
+    'sub_scan_done': 'Skanowanie MASQUE zakończone. Dostępne punkty końcowe pokazują opóźnienie.',
+    'sub_telegram_test': 'Sprawdź Telegram przez ten punkt końcowy',
+    'sub_telegram_requires_active': 'Aktywuj ten punkt końcowy i połącz się w trybie VPN przed sprawdzeniem Telegrama.',
+    'sub_telegram_checking': 'Sprawdzanie Telegrama…',
+    'sub_telegram_reachable': 'Telegram dostępny · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'Telegram niedostępny przez ten punkt końcowy',
     'sub_import_success':
         'Zaimportowano {count} punktów końcowych MASQUE z WarpScout.',
     'sub_err_unsupported_protocol':
@@ -1802,8 +1915,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'นำเข้ารายการข้อความธรรมดา MASQUE ผ่าน HTTPS (IPv4:Port@Note, [IPv6]:Port@Note หรือ Domain:Port@Note)',
     'sub_import_warpscout': 'นำเข้ารายงาน WarpScout',
-    'sub_warpscout_source':
-        'นำเข้าจาก WarpScout ในเครื่อง · นำเข้ารายงานใหม่เพื่ออัปเดต',
+    'sub_warpscout_source': 'ผลการสแกน/นำเข้า MASQUE · สแกนอีกครั้งหรือนำเข้ารายงานใหม่เพื่ออัปเดต',
+    'sub_scan_masque': 'ค้นหา MASQUE H3/H2',
+    'sub_scan_masque_running': 'กำลังสแกน H3/H2…',
+    'sub_scan_done': 'สแกน MASQUE เสร็จแล้ว จุดปลายทางที่เชื่อมต่อได้จะแสดงค่าความหน่วง',
+    'sub_telegram_test': 'ตรวจสอบ Telegram ผ่านจุดปลายทางนี้',
+    'sub_telegram_requires_active': 'เปิดใช้งานจุดปลายทางนี้และเชื่อมต่อในโหมด VPN ก่อนตรวจสอบ Telegram',
+    'sub_telegram_checking': 'กำลังตรวจสอบ Telegram…',
+    'sub_telegram_reachable': 'ใช้ Telegram ได้ · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'ไม่สามารถใช้ Telegram ผ่านจุดปลายทางนี้ได้',
     'sub_import_success':
         'นำเข้าจุดเชื่อมต่อ MASQUE {count} รายการจาก WarpScout แล้ว',
     'sub_err_unsupported_protocol':
@@ -1902,8 +2022,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Імпортуйте текстовий список HTTPS MASQUE (IPv4:порт@нотатка, [IPv6]:порт@нотатка або Домен:порт@нотатка).',
     'sub_import_warpscout': 'Імпортувати звіт WarpScout',
-    'sub_warpscout_source':
-        'Локально імпортовано з WarpScout · імпортуйте новий звіт для оновлення',
+    'sub_warpscout_source': 'Результат сканування/імпорту MASQUE · повторіть сканування або імпортуйте новий звіт.',
+    'sub_scan_masque': 'Знайти MASQUE H3/H2',
+    'sub_scan_masque_running': 'Сканування H3/H2…',
+    'sub_scan_done': 'Сканування MASQUE завершено. Для доступних точок показано затримку.',
+    'sub_telegram_test': 'Перевірити Telegram через цю точку',
+    'sub_telegram_requires_active': 'Спочатку активуйте цю точку та підключіться в режимі VPN.',
+    'sub_telegram_checking': 'Перевіряємо Telegram…',
+    'sub_telegram_reachable': 'Telegram доступний · {ms} мс · {dc}',
+    'sub_telegram_unavailable': 'Telegram недоступний через цю точку',
     'sub_import_success': 'Імпортовано точок MASQUE з WarpScout: {count}.',
     'sub_err_unsupported_protocol':
         'Це не звіт сканування MASQUE. Імпортуйте звіт WarpScout MASQUE H3 або H2.',
@@ -2000,8 +2127,15 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty_hint':
         'Nhập danh sách văn bản thuần HTTPS MASQUE (IPv4:Cổng@Ghi chú, [IPv6]:Cổng@Ghi chú hoặc Miền:Cổng@Ghi chú).',
     'sub_import_warpscout': 'Nhập báo cáo WarpScout',
-    'sub_warpscout_source':
-        'Đã nhập cục bộ từ WarpScout · nhập báo cáo mới để cập nhật',
+    'sub_warpscout_source': 'Kết quả quét/nhập MASQUE · quét lại hoặc nhập báo cáo mới để cập nhật.',
+    'sub_scan_masque': 'Tìm MASQUE H3/H2',
+    'sub_scan_masque_running': 'Đang quét H3/H2…',
+    'sub_scan_done': 'Đã quét MASQUE xong. Độ trễ của các điểm cuối có thể truy cập sẽ được hiển thị.',
+    'sub_telegram_test': 'Kiểm tra Telegram qua điểm cuối này',
+    'sub_telegram_requires_active': 'Hãy kích hoạt điểm cuối này và kết nối ở chế độ VPN trước khi kiểm tra Telegram.',
+    'sub_telegram_checking': 'Đang kiểm tra Telegram…',
+    'sub_telegram_reachable': 'Telegram khả dụng · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'Telegram không khả dụng qua điểm cuối này',
     'sub_import_success': 'Đã nhập {count} điểm cuối MASQUE từ WarpScout.',
     'sub_err_unsupported_protocol':
         'Đây không phải báo cáo quét MASQUE. Hãy nhập báo cáo WarpScout MASQUE H3 hoặc H2.',
