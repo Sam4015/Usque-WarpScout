@@ -150,6 +150,85 @@ Future<IdentityConfigurationFile?> pickIdentityConfigurationFile() async {
   return IdentityConfigurationFile(name: name, bytes: owned);
 }
 
+const int warpScoutReportMaxBytes = 192 * 1024;
+
+/// A bounded WarpScout JSON report read once from Android's document picker.
+class WarpScoutReportFile {
+  const WarpScoutReportFile({
+    required this.name,
+    this.reportJson,
+    this.errorCode,
+  });
+
+  final String name;
+  final String? reportJson;
+  final String? errorCode;
+
+  bool get isValid => reportJson != null;
+}
+
+/// Reads a WarpScout v1 JSON scan report without retaining its URI or path.
+Future<WarpScoutReportFile?> pickWarpScoutReportFile() async {
+  const channel = MethodChannel('io.github.georgexie2333.usque/engine');
+  Map<Object?, Object?>? picked;
+  try {
+    picked = await channel.invokeMapMethod<Object?, Object?>(
+      'readWarpScoutReport',
+    );
+  } on MissingPluginException {
+    throw const EngineException(
+      'WARPSCOUT_IMPORT_UNAVAILABLE',
+      'WarpScout report import is unavailable.',
+    );
+  } on PlatformException catch (error) {
+    final code = switch (error.code) {
+      'WARPSCOUT_REPORT_BUSY' => 'IMPORT_FILE_BUSY',
+      'WARPSCOUT_REPORT_UNAVAILABLE' => 'IMPORT_FILE_UNAVAILABLE',
+      _ => 'IMPORT_FILE_READ_FAILED',
+    };
+    throw EngineException(code, 'The WarpScout report could not be read.');
+  }
+  if (picked == null) return null;
+  final name = _displayName(picked['name']);
+  final error = picked['error'];
+  if (error is String) {
+    return WarpScoutReportFile(
+      name: name,
+      errorCode: error == 'WARPSCOUT_REPORT_TOO_LARGE'
+          ? 'SUBSCRIPTION_TOO_LARGE'
+          : 'SUBSCRIPTION_INVALID_BODY',
+    );
+  }
+  final bytes = picked['bytes'];
+  if (bytes is! Uint8List || bytes.isEmpty) {
+    return WarpScoutReportFile(
+      name: name,
+      errorCode: 'SUBSCRIPTION_INVALID_BODY',
+    );
+  }
+  if (bytes.length > warpScoutReportMaxBytes) {
+    _wipeIfMutable(bytes);
+    return WarpScoutReportFile(name: name, errorCode: 'SUBSCRIPTION_TOO_LARGE');
+  }
+  try {
+    final report = utf8.decode(bytes, allowMalformed: false);
+    if (report.trim().isEmpty) {
+      return WarpScoutReportFile(
+        name: name,
+        errorCode: 'SUBSCRIPTION_INVALID_BODY',
+      );
+    }
+    return WarpScoutReportFile(name: name, reportJson: report);
+  } on FormatException {
+    return WarpScoutReportFile(
+      name: name,
+      errorCode: 'SUBSCRIPTION_INVALID_BODY',
+    );
+  } finally {
+    _wipeIfMutable(bytes);
+  }
+}
+
 void _wipeIfMutable(Uint8List bytes) {
   try {
     bytes.fillRange(0, bytes.length, 0);

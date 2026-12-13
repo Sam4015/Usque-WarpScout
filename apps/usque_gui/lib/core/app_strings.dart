@@ -118,6 +118,8 @@ class AppStrings {
         kEndpointSubscriptionCatalogs[catalogId] ??
         kEndpointSubscriptionCatalogs['en']!;
     if (subs.containsKey(key)) return subs[key]!;
+    final englishSubscription = kEndpointSubscriptionCatalogs['en']!;
+    if (englishSubscription.containsKey(key)) return englishSubscription[key]!;
     final transfer =
         kConfigTransferCatalogs[catalogId] ?? kConfigTransferCatalogs['en']!;
     if (transfer.containsKey(key)) return transfer[key]!;
@@ -147,6 +149,7 @@ class AppStrings {
     'SUBSCRIPTION_TIMEOUT' => get('sub_err_timeout'),
     'SUBSCRIPTION_TOO_LARGE' => get('sub_err_too_large'),
     'SUBSCRIPTION_HTTP_ERROR' => get('sub_err_http'),
+    'SUBSCRIPTION_UNSUPPORTED_PROTOCOL' => get('sub_err_unsupported_protocol'),
     'SUBSCRIPTION_TIER_MISMATCH' => get('sub_err_unavailable'),
     'SUBSCRIPTION_VERIFY_ACCOUNT' => get('sub_verify_account'),
     'SUBSCRIPTION_PROBE_CONNECTED_TUN_UNSUPPORTED' => get(

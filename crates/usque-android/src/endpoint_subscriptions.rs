@@ -16,7 +16,8 @@ use usque_core::endpoint_subscriptions::{
     EndpointSubscription, EndpointSubscriptionCatalogFile, EndpointSubscriptionCommand,
     EndpointSubscriptionStore, MAX_ENDPOINT_SUBSCRIPTIONS, MAX_SUBSCRIPTION_BODY_BYTES,
     MAX_SUBSCRIPTION_PROBE_TARGETS, ParsedSubscription, SubscriptionEndpoint, SubscriptionError,
-    catalog_revision, fetch_subscription_direct, parse_subscription_body, sha256_hex,
+    WARPSCOUT_IMPORTED_URL_H2, WARPSCOUT_IMPORTED_URL_H3, catalog_revision,
+    fetch_subscription_direct, parse_subscription_body, parse_warpscout_report, sha256_hex,
     validate_subscription_name, validate_subscription_url,
 };
 use usque_core::network_settings::{ApplyStatus, NetworkSettingsPatch, merge_patch};
@@ -784,6 +785,98 @@ pub(crate) fn command(
                 .map_err(|_| SubscriptionError::InvalidBody.code().to_owned())?;
             list
         }
+        EndpointSubscriptionCommand::ImportWarpScout {
+            name,
+            account_tier,
+            report_json,
+        } => {
+            let epoch = store_epoch();
+            let name =
+                validate_subscription_name(&name).map_err(|error| error.code().to_owned())?;
+            let parsed = parse_warpscout_report(report_json.as_bytes())
+                .map_err(|error| error.code().to_owned())?;
+            let root: Value = serde_json::from_str(&report_json)
+                .map_err(|_| SubscriptionError::InvalidBody.code().to_owned())?;
+            let report = if root.get("event").and_then(Value::as_str) == Some("done") {
+                root.get("result")
+                    .ok_or_else(|| SubscriptionError::InvalidBody.code().to_owned())?
+            } else if root.get("report").is_some_and(|value| value.is_object()) {
+                root.get("report")
+                    .ok_or_else(|| SubscriptionError::InvalidBody.code().to_owned())?
+            } else {
+                &root
+            };
+            let imported_url = match report.get("proto").and_then(Value::as_str) {
+                Some("masque") => WARPSCOUT_IMPORTED_URL_H3,
+                Some("masque-h2") => WARPSCOUT_IMPORTED_URL_H2,
+                _ => return Err(SubscriptionError::UnsupportedProtocol.code().to_owned()),
+            };
+
+            // Bind the imported inventory to the currently verified WARP tier.
+            let _config_lock = config_store
+                .lock_exclusive()
+                .map_err(|_| SubscriptionError::StorageUnavailable.code().to_owned())?;
+            let config = config_store
+                .load_or_default()
+                .map_err(|_| SubscriptionError::StorageUnavailable.code().to_owned())?;
+            let active_id = config
+                .active_profile_id
+                .ok_or_else(|| SubscriptionError::VerifyAccount.code().to_owned())?;
+            let active_tier = config
+                .account_tier(active_id)
+                .ok_or_else(|| SubscriptionError::VerifyAccount.code().to_owned())?;
+            if active_tier != account_tier {
+                return Err(SubscriptionError::TierMismatch.code().to_owned());
+            }
+            drop(_config_lock);
+
+            let current = sub_store
+                .load_or_default()
+                .map_err(|_| SubscriptionError::StorageUnavailable.code().to_owned())?;
+            if current.subscriptions.len() >= MAX_ENDPOINT_SUBSCRIPTIONS {
+                return Err(SubscriptionError::Limit.code().to_owned());
+            }
+            let now_ms = unix_ms_now();
+            let subscription = EndpointSubscription {
+                id: Uuid::new_v4(),
+                revision: Uuid::new_v4(),
+                name,
+                url: imported_url.to_owned(),
+                account_tier,
+                auto_refresh: usque_core::endpoint_subscriptions::SubscriptionRefreshInterval::Off,
+                last_refreshed_at_unix_ms: Some(now_ms),
+                next_refresh_at_unix_ms: None,
+                last_refresh_error: None,
+                skipped_line_count: parsed.skipped_line_count,
+                selected_endpoint_id: parsed.endpoints.first().map(|endpoint| endpoint.id.clone()),
+                endpoints: parsed.endpoints,
+                retained_missing_endpoint: None,
+            };
+            let to_insert = subscription.clone();
+            commit_for_epoch(epoch, || {
+                sub_store
+                    .update::<(), SubscriptionError>(|catalog| {
+                        if catalog.subscriptions.len() >= MAX_ENDPOINT_SUBSCRIPTIONS {
+                            return Err(SubscriptionError::Limit);
+                        }
+                        catalog.subscriptions.push(to_insert);
+                        Ok(())
+                    })
+                    .map(|_| ())
+                    .map_err(|error| error.to_string())
+            })?;
+
+            let _lock = config_store
+                .lock_exclusive()
+                .map_err(|_| SubscriptionError::StorageUnavailable.code().to_owned())?;
+            let config = config_store
+                .load_or_default()
+                .map_err(|_| SubscriptionError::StorageUnavailable.code().to_owned())?;
+            let mut list = build_list_json(dir, &config, None)?;
+            list["subscription"] = serde_json::to_value(subscription)
+                .map_err(|_| SubscriptionError::InvalidBody.code().to_owned())?;
+            list
+        }
         EndpointSubscriptionCommand::Update {
             id,
             name,
@@ -803,6 +896,9 @@ pub(crate) fn command(
                 .ok_or_else(|| SubscriptionError::NotFound.code().to_owned())?;
             if existing.revision != expected_revision {
                 return Err(SubscriptionError::StaleRevision.code().to_owned());
+            }
+            if existing.is_warpscout_imported() {
+                return Err(SubscriptionError::InvalidRequest.code().to_owned());
             }
             let epoch = store_epoch();
             let parsed = if existing.url != url {
@@ -894,6 +990,16 @@ pub(crate) fn command(
             list
         }
         EndpointSubscriptionCommand::Refresh { id } => {
+            let existing = sub_store
+                .load_or_default()
+                .map_err(|_| SubscriptionError::StorageUnavailable.code().to_owned())?
+                .subscriptions
+                .into_iter()
+                .find(|subscription| subscription.id == id)
+                .ok_or_else(|| SubscriptionError::NotFound.code().to_owned())?;
+            if existing.is_warpscout_imported() {
+                return Err(SubscriptionError::InvalidRequest.code().to_owned());
+            }
             let warp = download_route()?;
             let updated = refresh_subscription(
                 &sub_store,
@@ -977,6 +1083,7 @@ pub(crate) fn command(
                 return Err(SubscriptionError::ZeroTrustRiskRequired.code().to_owned());
             }
 
+            let imported_transport = sub.warpscout_transport();
             let endpoint_id_copy = endpoint_id.clone();
             let mut rollback = None;
             let (_, selected_ep) = sub_store
@@ -1038,6 +1145,9 @@ pub(crate) fn command(
                             .runtime_profile(current_active)
                             .ok_or_else(|| StoreError::NetworkSettings("verify".into()))?;
                         patch_profile.endpoint.subscription_id = Some(subscription_id);
+                        if let Some(transport) = imported_transport {
+                            patch_profile.transport = transport;
+                        }
                         patch_profile.endpoint.selection = EndpointSelection::Custom;
                         patch_profile.endpoint.preset_region = None;
                         patch_profile.subscription_endpoint = Some(selected_ep.clone());
@@ -1045,7 +1155,11 @@ pub(crate) fn command(
                             operation_id,
                             account_id: current_active,
                             values: patch_profile,
-                            changed_fields: vec!["endpoint.subscription_id".into()],
+                            changed_fields: if imported_transport.is_some() {
+                                vec!["endpoint.subscription_id".into(), "transport".into()]
+                            } else {
+                                vec!["endpoint.subscription_id".into()]
+                            },
                         };
                         merge_patch(latest, &patch)
                             .map_err(|err| StoreError::NetworkSettings(err.to_string()))
@@ -1211,6 +1325,9 @@ pub(crate) fn command(
             if subscription.account_tier != tier {
                 return Err(SubscriptionError::TierMismatch.code().to_owned());
             }
+            let transport = subscription
+                .warpscout_transport()
+                .unwrap_or(profile.transport);
             let warp_identity = context
                 .warp_identity
                 .ok_or_else(|| "WARP_IDENTITY_REQUIRED".to_owned())?;
@@ -1267,7 +1384,6 @@ pub(crate) fn command(
             let protector = context.protector;
             let runtime_cancel = context.runtime_cancel.unwrap_or_default();
             let emitter = context.on_probe_progress;
-            let transport = profile.transport;
             let data_plane = profile.data_plane;
             let ip_policy = profile.ip_policy;
             let default_port = profile.endpoint.port;

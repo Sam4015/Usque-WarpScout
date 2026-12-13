@@ -16,7 +16,7 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use crate::storage::{ConfigStore, StoreError};
-use crate::{AppConfig, EndpointPresetTier};
+use crate::{AppConfig, EndpointPresetTier, TransportPolicy};
 
 pub mod fetch;
 pub mod parser;
@@ -26,8 +26,8 @@ mod tests;
 pub use fetch::{SubscriptionFetchError, fetch_subscription_direct};
 pub use parser::{
     ParsedSubscription, canonical_public_domain, is_usable_public_endpoint_ip,
-    parse_subscription_body, redacted_url_summary, resolve_subscription_redirect_url,
-    validate_subscription_name, validate_subscription_url,
+    parse_subscription_body, parse_warpscout_report, redacted_url_summary,
+    resolve_subscription_redirect_url, validate_subscription_name, validate_subscription_url,
 };
 
 pub const ENDPOINT_SUBSCRIPTIONS_FILENAME: &str = "endpoint_subscriptions.json";
@@ -41,6 +41,9 @@ pub const MAX_SUBSCRIPTION_NAME_CHARS: usize = 64;
 pub const MAX_SUBSCRIPTION_COMMAND_BYTES: usize = 256 * 1024;
 pub const MAX_SUBSCRIPTION_PROBE_TARGETS: usize = 512;
 pub const SUBSCRIPTION_AUTO_REFRESH_RETRY_MS: u64 = 60 * 60 * 1000;
+/// Reserved marker URL for a local WarpScout import; it is never fetched.
+pub const WARPSCOUT_IMPORTED_URL_H3: &str = "https://warpscout-import.invalid/masque-h3";
+pub const WARPSCOUT_IMPORTED_URL_H2: &str = "https://warpscout-import.invalid/masque-h2";
 
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -201,8 +204,23 @@ pub struct EndpointSubscription {
 }
 
 impl EndpointSubscription {
+    pub fn is_warpscout_imported(&self) -> bool {
+        self.url == WARPSCOUT_IMPORTED_URL_H3 || self.url == WARPSCOUT_IMPORTED_URL_H2
+    }
+
+    pub fn warpscout_transport(&self) -> Option<TransportPolicy> {
+        if self.url == WARPSCOUT_IMPORTED_URL_H3 {
+            Some(TransportPolicy::Http3)
+        } else if self.url == WARPSCOUT_IMPORTED_URL_H2 {
+            Some(TransportPolicy::Http2)
+        } else {
+            None
+        }
+    }
+
     pub fn refresh_due_at(&self, now_ms: u64) -> bool {
-        self.auto_refresh != SubscriptionRefreshInterval::Off
+        !self.is_warpscout_imported()
+            && self.auto_refresh != SubscriptionRefreshInterval::Off
             && self
                 .next_refresh_at_unix_ms
                 .is_none_or(|next| now_ms >= next)
@@ -215,7 +233,10 @@ impl EndpointSubscription {
         now_ms: u64,
         fetched: Result<ParsedSubscription, SubscriptionError>,
     ) -> Result<(), SubscriptionError> {
-        if self.url != expected_url || (only_due && !self.refresh_due_at(now_ms)) {
+        if self.is_warpscout_imported()
+            || self.url != expected_url
+            || (only_due && !self.refresh_due_at(now_ms))
+        {
             return Err(SubscriptionError::StaleRevision);
         }
         match fetched {
@@ -310,7 +331,15 @@ impl EndpointSubscription {
         if validate_subscription_name(&self.name)? != self.name {
             return Err(SubscriptionError::InvalidName);
         }
-        validate_subscription_url(&self.url)?;
+        if self.is_warpscout_imported() {
+            if self.auto_refresh != SubscriptionRefreshInterval::Off
+                || self.next_refresh_at_unix_ms.is_some()
+            {
+                return Err(SubscriptionError::InvalidRequest);
+            }
+        } else {
+            validate_subscription_url(&self.url)?;
+        }
         if self.endpoints.len() > MAX_ENDPOINTS_PER_SUBSCRIPTION {
             return Err(SubscriptionError::Limit);
         }
@@ -428,6 +457,11 @@ pub enum EndpointSubscriptionCommand {
         #[serde(default)]
         auto_refresh: SubscriptionRefreshInterval,
     },
+    ImportWarpScout {
+        name: String,
+        account_tier: EndpointPresetTier,
+        report_json: String,
+    },
     Update {
         id: Uuid,
         name: String,
@@ -485,6 +519,7 @@ impl EndpointSubscriptionCommand {
             Some("list") => &["action", "known_revision"],
             Some("list_page") => &["action", "catalog_revision", "offset"],
             Some("add") => &["action", "name", "url", "account_tier", "auto_refresh"],
+            Some("import_warp_scout") => &["action", "name", "account_tier", "report_json"],
             Some("update") => &[
                 "action",
                 "id",
@@ -559,6 +594,8 @@ pub enum SubscriptionError {
     /// Switch) for the physical network. Downloads fail closed instead.
     #[error("SUBSCRIPTION_PROTECTED_PATH_UNAVAILABLE")]
     ProtectedPathUnavailable,
+    #[error("SUBSCRIPTION_UNSUPPORTED_PROTOCOL")]
+    UnsupportedProtocol,
 }
 
 impl SubscriptionError {
@@ -583,6 +620,7 @@ impl SubscriptionError {
             Self::Cancelled => "SUBSCRIPTION_CANCELLED",
             Self::StorageUnavailable => "SUBSCRIPTION_STORAGE_UNAVAILABLE",
             Self::ProtectedPathUnavailable => "SUBSCRIPTION_PROTECTED_PATH_UNAVAILABLE",
+            Self::UnsupportedProtocol => "SUBSCRIPTION_UNSUPPORTED_PROTOCOL",
         }
     }
 }

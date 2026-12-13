@@ -9,6 +9,7 @@ import '../core/usque_motion.dart';
 import '../core/usque_theme.dart';
 import '../models/app_models.dart';
 import '../models/endpoint_subscriptions.dart';
+import '../services/engine_client.dart';
 import '../state/app_controller.dart';
 import 'common.dart';
 import 'endpoint_subscription_dialog.dart';
@@ -328,6 +329,96 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     }
   }
 
+  Future<void> _importWarpScoutReport(
+    EndpointSubscriptionTier? activeTier,
+  ) async {
+    final strings = app.strings;
+    if (activeTier == null) {
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(strings.get('sub_verify_account'))),
+        );
+      return;
+    }
+    if (app.endpointSubscriptions.busy) return;
+
+    try {
+      final picked = await pickWarpScoutReportFile();
+      if (!mounted || picked == null) return;
+      if (picked.errorCode case final code?) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(strings.subscriptionErrorLabel(code))),
+          );
+        return;
+      }
+      final reportJson = picked.reportJson;
+      if (reportJson == null) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                strings.subscriptionErrorLabel('SUBSCRIPTION_INVALID_BODY'),
+              ),
+            ),
+          );
+        return;
+      }
+
+      final rawName = picked.name.trim();
+      final fileLabel = rawName.toLowerCase().endsWith('.json')
+          ? rawName.substring(0, rawName.length - 5).trim()
+          : rawName;
+      final proposedName = fileLabel.isEmpty
+          ? 'WarpScout'
+          : 'WarpScout · $fileLabel';
+      final name = String.fromCharCodes(proposedName.runes.take(64));
+      final result = await app.endpointSubscriptions.importWarpScoutReport(
+        name: name,
+        reportJson: reportJson,
+        accountTier: activeTier,
+      );
+      if (!mounted) return;
+      if (result.subscription case final imported?) {
+        setState(() => _focusedSubscriptionId = imported.id);
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                strings
+                    .get('sub_import_success')
+                    .replaceAll(
+                      '{count}',
+                      imported.endpoints.length.toString(),
+                    ),
+              ),
+            ),
+          );
+      } else if (result.errorCode case final code?) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(strings.subscriptionErrorLabel(code))),
+          );
+      }
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              strings.subscriptionErrorLabel('SUBSCRIPTION_UNAVAILABLE'),
+            ),
+          ),
+        );
+    }
+  }
+
   Future<void> _refreshOne(EndpointSubscription sub) async {
     final res = await app.endpointSubscriptions.refreshSubscription(sub.id);
     // A refresh the user stopped is not an error.
@@ -457,11 +548,29 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton.icon(
-              key: const ValueKey('subscription-add'),
-              onPressed: subs.busy ? null : widget.onAddSubscription,
-              icon: const Icon(LucideIcons.plus),
-              label: Text(strings.get('sub_add')),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                FilledButton.icon(
+                  key: const ValueKey('subscription-add'),
+                  onPressed: subs.busy ? null : widget.onAddSubscription,
+                  icon: const Icon(LucideIcons.plus),
+                  label: Text(strings.get('sub_add')),
+                ),
+                if (Theme.of(context).platform == TargetPlatform.android)
+                  OutlinedButton.icon(
+                    key: const ValueKey('subscription-import-warpscout'),
+                    onPressed: subs.busy
+                        ? null
+                        : () => _importWarpScoutReport(
+                            app.activeAccountSubscriptionTier,
+                          ),
+                    icon: const Icon(LucideIcons.fileJson, size: 18),
+                    label: Text(strings.get('sub_import_warpscout')),
+                  ),
+              ],
             ),
           ],
         ),
@@ -551,6 +660,20 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
         ],
         const SizedBox(height: 16),
         _buildToolbar(context, focused),
+        if (Theme.of(context).platform == TargetPlatform.android) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: OutlinedButton.icon(
+              key: const ValueKey('subscription-import-warpscout'),
+              onPressed: subs.busy
+                  ? null
+                  : () => _importWarpScoutReport(activeTier),
+              icon: const Icon(LucideIcons.fileJson, size: 18),
+              label: Text(strings.get('sub_import_warpscout')),
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         ContentList(
           children: [
@@ -798,7 +921,10 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                 HintText(
                   _relativeUpdated(strings, focused.lastRefreshedAtUnixMs),
                 ),
-                HintText(_refreshLabel(strings, focused.autoRefresh)),
+                if (focused.importedFromWarpScout)
+                  HintText(strings.get('sub_warpscout_source'))
+                else
+                  HintText(_refreshLabel(strings, focused.autoRefresh)),
                 if (focused.skippedLineCount > 0)
                   HintText(
                     strings
@@ -821,14 +947,14 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            if (refreshing)
+            if (!focused.importedFromWarpScout && refreshing)
               OutlinedButton.icon(
                 key: const ValueKey('subscription-refresh-cancel'),
                 onPressed: () => subs.cancelRefresh(focused.id),
                 icon: const Icon(LucideIcons.x, size: 16),
                 label: Text(strings.get('sub_cancel_refresh')),
               )
-            else
+            else if (!focused.importedFromWarpScout)
               OutlinedButton.icon(
                 key: const ValueKey('subscription-refresh'),
                 onPressed: subs.busy ? null : () => _refreshOne(focused),
@@ -892,27 +1018,29 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                 }
               },
               itemBuilder: (_) => [
-                PopupMenuItem(
-                  key: const ValueKey('subscription-edit'),
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      const Icon(LucideIcons.pencil, size: 18),
-                      const SizedBox(width: 12),
-                      Text(strings.get('sub_edit')),
-                    ],
+                if (!focused.importedFromWarpScout)
+                  PopupMenuItem(
+                    key: const ValueKey('subscription-edit'),
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        const Icon(LucideIcons.pencil, size: 18),
+                        const SizedBox(width: 12),
+                        Text(strings.get('sub_edit')),
+                      ],
+                    ),
                   ),
-                ),
-                PopupMenuItem(
-                  value: 'copy',
-                  child: Row(
-                    children: [
-                      const Icon(LucideIcons.copy, size: 18),
-                      const SizedBox(width: 12),
-                      Text(strings.get('sub_copy_url')),
-                    ],
+                if (!focused.importedFromWarpScout)
+                  PopupMenuItem(
+                    value: 'copy',
+                    child: Row(
+                      children: [
+                        const Icon(LucideIcons.copy, size: 18),
+                        const SizedBox(width: 12),
+                        Text(strings.get('sub_copy_url')),
+                      ],
+                    ),
                   ),
-                ),
                 if (isFocusedActive)
                   PopupMenuItem(
                     value: 'deactivate',

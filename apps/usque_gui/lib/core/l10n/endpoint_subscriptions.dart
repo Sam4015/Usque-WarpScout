@@ -17,7 +17,13 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
         'Return this account to your automatic, manual, or built-in preset endpoint settings.',
     'sub_empty': 'No endpoint subscriptions yet',
     'sub_empty_hint':
-        'Import HTTPS plain-text MASQUE endpoint lists (IPv4:Port@Note, [IPv6]:Port@Note, or Domain:Port@Note).',
+        'Import HTTPS plain-text MASQUE endpoint lists or a WarpScout JSON scan report (MASQUE only).',
+    'sub_import_warpscout': 'Import WarpScout report',
+    'sub_warpscout_source':
+        'Imported locally from WarpScout · refresh by importing a new report',
+    'sub_import_success': 'Imported {count} MASQUE endpoints from WarpScout.',
+    'sub_err_unsupported_protocol':
+        'This is not a MASQUE scan report. Import a WarpScout MASQUE H3 or H2 report.',
     'sub_name': 'Subscription name',
     'sub_url': 'HTTPS subscription URL',
     'sub_url_hint': 'Supports HTTPS links up to 2,048 characters.',
@@ -113,6 +119,11 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': '暂无端点订阅',
     'sub_empty_hint':
         '导入 HTTPS 纯文本 MASQUE 端点列表（支持 IPv4:端口@备注、[IPv6]:端口@备注 或 域名:端口@备注）。',
+    'sub_import_warpscout': '导入 WarpScout 报告',
+    'sub_warpscout_source': '本地从 WarpScout 导入 · 重新扫描后导入新报告即可更新',
+    'sub_import_success': '已从 WarpScout 导入 {count} 个 MASQUE 端点。',
+    'sub_err_unsupported_protocol':
+        '这不是 MASQUE 扫描报告。请导入 WarpScout MASQUE H3 或 H2 报告。',
     'sub_name': '订阅名称',
     'sub_url': 'HTTPS 订阅链接',
     'sub_url_hint': '支持最多 2,048 个字符的 HTTPS 链接。',
@@ -195,6 +206,11 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': '暫無端點訂閱',
     'sub_empty_hint':
         '匯入 HTTPS 純文字 MASQUE 端點清單（支援 IPv4:埠@備註、[IPv6]:埠@備註 或 域名:埠@備註）。',
+    'sub_import_warpscout': '匯入 WarpScout 報告',
+    'sub_warpscout_source': '由 WarpScout 本機匯入 · 重新掃描後匯入新報告即可更新',
+    'sub_import_success': '已從 WarpScout 匯入 {count} 個 MASQUE 端點。',
+    'sub_err_unsupported_protocol':
+        '這不是 MASQUE 掃描報告。請匯入 WarpScout MASQUE H3 或 H2 報告。',
     'sub_name': '訂閱名稱',
     'sub_url': 'HTTPS 訂閱連結',
     'sub_url_hint': '支援最多 2,048 個字元的 HTTPS 連結。',
@@ -277,6 +293,11 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': '尚無端點訂閱',
     'sub_empty_hint':
         '匯入 HTTPS 純文字 MASQUE 端點清單（支援 IPv4:連接埠@備註、[IPv6]:連接埠@備註 或 網域:連接埠@備註）。',
+    'sub_import_warpscout': '匯入 WarpScout 報告',
+    'sub_warpscout_source': '由 WarpScout 本機匯入 · 重新掃描後匯入新報告即可更新',
+    'sub_import_success': '已從 WarpScout 匯入 {count} 個 MASQUE 端點。',
+    'sub_err_unsupported_protocol':
+        '這不是 MASQUE 掃描報告。請匯入 WarpScout MASQUE H3 或 H2 報告。',
     'sub_name': '訂閱名稱',
     'sub_url': 'HTTPS 訂閱網址',
     'sub_url_hint': '支援最多 2,048 個字元的 HTTPS 網址。',
@@ -360,6 +381,11 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'エンドポイントサブスクリプションはまだありません',
     'sub_empty_hint':
         'HTTPS プレーンテキストの MASQUE リスト（IPv4:Port@備考、[IPv6]:Port@備考、Domain:Port@備考）を取り込みます。',
+    'sub_import_warpscout': 'WarpScout レポートをインポート',
+    'sub_warpscout_source': 'WarpScout からローカルにインポート · 新しいスキャンレポートを取り込むと更新されます',
+    'sub_import_success': 'WarpScout から MASQUE エンドポイントを {count} 件インポートしました。',
+    'sub_err_unsupported_protocol':
+        'MASQUE スキャンレポートではありません。WarpScout の MASQUE H3 または H2 レポートを選択してください。',
     'sub_name': 'サブスクリプション名',
     'sub_url': 'HTTPS サブスクリプション URL',
     'sub_url_hint': '最大 2,048 文字の HTTPS URL に対応しています。',
@@ -443,6 +469,11 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': '아직 엔드포인트 구독이 없습니다',
     'sub_empty_hint':
         'HTTPS 일반 텍스트 MASQUE 목록(IPv4:포트@메모, [IPv6]:포트@메모, 도메인:포트@메모)을 가져옵니다.',
+    'sub_import_warpscout': 'WarpScout 보고서 가져오기',
+    'sub_warpscout_source': 'WarpScout에서 로컬로 가져옴 · 새 스캔 보고서를 가져오면 업데이트됩니다',
+    'sub_import_success': 'WarpScout에서 MASQUE 엔드포인트 {count}개를 가져왔습니다.',
+    'sub_err_unsupported_protocol':
+        'MASQUE 스캔 보고서가 아닙니다. WarpScout MASQUE H3 또는 H2 보고서를 가져오세요.',
     'sub_name': '구독 이름',
     'sub_url': 'HTTPS 구독 URL',
     'sub_url_hint': '최대 2,048자의 HTTPS URL을 지원합니다.',
@@ -528,6 +559,13 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'Aún no hay suscripciones',
     'sub_empty_hint':
         'Importa listas MASQUE en texto plano HTTPS (IPv4:Puerto@Nota, [IPv6]:Puerto@Nota o Dominio:Puerto@Nota).',
+    'sub_import_warpscout': 'Importar informe de WarpScout',
+    'sub_warpscout_source':
+        'Importado localmente desde WarpScout · importa un nuevo informe para actualizarlo',
+    'sub_import_success':
+        'Se importaron {count} endpoints MASQUE de WarpScout.',
+    'sub_err_unsupported_protocol':
+        'Este informe no es un escaneo MASQUE. Importa un informe WarpScout MASQUE H3 o H2.',
     'sub_name': 'Nombre de la suscripción',
     'sub_url': 'URL HTTPS de suscripción',
     'sub_url_hint': 'Admite enlaces HTTPS de hasta 2048 caracteres.',
@@ -624,6 +662,12 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'Nenhuma assinatura de endpoints ainda',
     'sub_empty_hint':
         'Importe listas HTTPS em texto simples MASQUE (IPv4:Porta@Nota, [IPv6]:Porta@Nota ou Domínio:Porta@Nota).',
+    'sub_import_warpscout': 'Importar relatório do WarpScout',
+    'sub_warpscout_source':
+        'Importado localmente do WarpScout · importe um novo relatório para atualizar',
+    'sub_import_success': '{count} endpoints MASQUE importados do WarpScout.',
+    'sub_err_unsupported_protocol':
+        'Este não é um relatório de varredura MASQUE. Importe um relatório WarpScout MASQUE H3 ou H2.',
     'sub_name': 'Nome da assinatura',
     'sub_url': 'URL HTTPS da assinatura',
     'sub_url_hint': 'Aceita links HTTPS de até 2.048 caracteres.',
@@ -719,6 +763,13 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'Aucun abonnement pour le moment',
     'sub_empty_hint':
         'Importez une liste texte HTTPS MASQUE (IPv4:Port@Note, [IPv6]:Port@Note ou Domaine:Port@Note).',
+    'sub_import_warpscout': 'Importer un rapport WarpScout',
+    'sub_warpscout_source':
+        'Importé localement depuis WarpScout · importez un nouveau rapport pour actualiser',
+    'sub_import_success':
+        '{count} points de terminaison MASQUE importés depuis WarpScout.',
+    'sub_err_unsupported_protocol':
+        'Ce rapport ne provient pas d’un scan MASQUE. Importez un rapport WarpScout MASQUE H3 ou H2.',
     'sub_name': 'Nom de l’abonnement',
     'sub_url': 'URL HTTPS d’abonnement',
     'sub_url_hint': 'Prend en charge les URL HTTPS jusqu’à 2 048 caractères.',
@@ -814,6 +865,13 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'Nog geen eindpunt-abonnementen',
     'sub_empty_hint':
         'Importeer HTTPS-tekstlijsten met MASQUE-eindpunten (IPv4:Poort@Notitie, [IPv6]:Poort@Notitie of Domein:Poort@Notitie).',
+    'sub_import_warpscout': 'WarpScout-rapport importeren',
+    'sub_warpscout_source':
+        'Lokaal geïmporteerd uit WarpScout · importeer een nieuw rapport om bij te werken',
+    'sub_import_success':
+        '{count} MASQUE-eindpunten geïmporteerd uit WarpScout.',
+    'sub_err_unsupported_protocol':
+        'Dit is geen MASQUE-scanrapport. Importeer een WarpScout MASQUE H3- of H2-rapport.',
     'sub_name': 'Naam van abonnement',
     'sub_url': 'HTTPS-abonnements-URL',
     'sub_url_hint': 'Ondersteunt HTTPS-links tot 2.048 tekens.',
@@ -907,6 +965,13 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'Henüz uç nokta aboneliği yok',
     'sub_empty_hint':
         'HTTPS düz metin MASQUE listelerini içe aktarın (IPv4:Port@Not, [IPv6]:Port@Not veya AlanAdı:Port@Not).',
+    'sub_import_warpscout': 'WarpScout raporunu içe aktar',
+    'sub_warpscout_source':
+        'WarpScout\'tan yerel olarak içe aktarıldı · güncellemek için yeni raporu içe aktarın',
+    'sub_import_success':
+        'WarpScout\'tan {count} MASQUE uç noktası içe aktarıldı.',
+    'sub_err_unsupported_protocol':
+        'Bu bir MASQUE tarama raporu değil. WarpScout MASQUE H3 veya H2 raporu içe aktarın.',
     'sub_name': 'Abonelik adı',
     'sub_url': 'HTTPS abonelik URL’si',
     'sub_url_hint': '2.048 karaktere kadar HTTPS bağlantılarını destekler.',
@@ -1000,7 +1065,13 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
         'Возвращает этот аккаунт к автоматическим, ручным или встроенным параметрам.',
     'sub_empty': 'Пока нет подписок на конечные точки',
     'sub_empty_hint':
-        'Импортируйте текстовый список HTTPS MASQUE (IPv4:порт@заметка, [IPv6]:порт@заметка или Домен:порт@заметка).',
+        'Импортируйте HTTPS-список MASQUE или JSON-отчёт WarpScout (только MASQUE).',
+    'sub_import_warpscout': 'Импортировать отчёт WarpScout',
+    'sub_warpscout_source':
+        'Локальный импорт WarpScout · для обновления импортируйте новый отчёт',
+    'sub_import_success': 'Импортировано точек MASQUE из WarpScout: {count}.',
+    'sub_err_unsupported_protocol':
+        'Это не отчёт MASQUE. Нужен отчёт WarpScout для MASQUE H3 или H2.',
     'sub_name': 'Название подписки',
     'sub_url': 'HTTPS-ссылка подписки',
     'sub_url_hint': 'Поддерживаются ссылки HTTPS длиной до 2 048 символов.',
@@ -1093,6 +1164,12 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'هنوز اشتراک نقطه پایانی وجود ندارد',
     'sub_empty_hint':
         'فهرست‌های متنی HTTPS برای MASQUE را وارد کنید (IPv4:Port@Note، [IPv6]:Port@Note یا Domain:Port@Note).',
+    'sub_import_warpscout': 'وارد کردن گزارش WarpScout',
+    'sub_warpscout_source':
+        'به‌صورت محلی از WarpScout وارد شده · برای به‌روزرسانی گزارش تازه‌ای وارد کنید',
+    'sub_import_success': '‏{count} نقطه پایانی MASQUE از WarpScout وارد شد.',
+    'sub_err_unsupported_protocol':
+        'این گزارش اسکن MASQUE نیست. گزارش WarpScout برای MASQUE H3 یا H2 را وارد کنید.',
     'sub_name': 'نام اشتراک',
     'sub_url': 'نشانی HTTPS اشتراک',
     'sub_url_hint': 'از پیوندهای HTTPS تا ۲٬۰۴۸ نویسه پشتیبانی می‌کند.',
@@ -1187,6 +1264,12 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'لا توجد اشتراكات نقاط نهاية بعد',
     'sub_empty_hint':
         'استورد قوائم MASQUE النصية عبر HTTPS (بصيغة IPv4:Port@Note أو [IPv6]:Port@Note أو Domain:Port@Note).',
+    'sub_import_warpscout': 'استيراد تقرير WarpScout',
+    'sub_warpscout_source':
+        'تم الاستيراد محليًا من WarpScout · استورد تقريرًا جديدًا للتحديث',
+    'sub_import_success': 'تم استيراد {count} نقطة MASQUE من WarpScout.',
+    'sub_err_unsupported_protocol':
+        'هذا ليس تقرير فحص MASQUE. استورد تقرير WarpScout لبروتوكول MASQUE H3 أو H2.',
     'sub_name': 'اسم الاشتراك',
     'sub_url': 'رابط اشتراك HTTPS',
     'sub_url_hint': 'يدعم روابط HTTPS حتى ٢٬٠٤٨ حرفًا.',
@@ -1278,6 +1361,12 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'Noch keine Endpunkt-Abonnements',
     'sub_empty_hint':
         'Importieren Sie HTTPS-Klartextlisten für MASQUE (IPv4:Port@Notiz, [IPv6]:Port@Notiz oder Domain:Port@Notiz).',
+    'sub_import_warpscout': 'WarpScout-Bericht importieren',
+    'sub_warpscout_source':
+        'Lokal aus WarpScout importiert · zum Aktualisieren einen neuen Bericht importieren',
+    'sub_import_success': '{count} MASQUE-Endpunkte aus WarpScout importiert.',
+    'sub_err_unsupported_protocol':
+        'Dies ist kein MASQUE-Scanbericht. Importiere einen WarpScout-MASQUE-H3- oder H2-Bericht.',
     'sub_name': 'Abonnementname',
     'sub_url': 'HTTPS-Abonnement-URL',
     'sub_url_hint': 'Unterstützt HTTPS-Links mit bis zu 2.048 Zeichen.',
@@ -1373,6 +1462,12 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'Belum ada langganan endpoint',
     'sub_empty_hint':
         'Impor daftar teks biasa MASQUE HTTPS (IPv4:Port@Catatan, [IPv6]:Port@Catatan, atau Domain:Port@Catatan).',
+    'sub_import_warpscout': 'Impor laporan WarpScout',
+    'sub_warpscout_source':
+        'Diimpor secara lokal dari WarpScout · impor laporan baru untuk memperbarui',
+    'sub_import_success': '{count} endpoint MASQUE diimpor dari WarpScout.',
+    'sub_err_unsupported_protocol':
+        'Ini bukan laporan pemindaian MASQUE. Impor laporan WarpScout MASQUE H3 atau H2.',
     'sub_name': 'Nama langganan',
     'sub_url': 'URL langganan HTTPS',
     'sub_url_hint': 'Mendukung tautan HTTPS hingga 2.048 karakter.',
@@ -1468,6 +1563,12 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'Nessun abbonamento ancora presente',
     'sub_empty_hint':
         'Importa elenchi testuali HTTPS MASQUE (IPv4:Porta@Nota, [IPv6]:Porta@Nota o Dominio:Porta@Nota).',
+    'sub_import_warpscout': 'Importa rapporto WarpScout',
+    'sub_warpscout_source':
+        'Importato localmente da WarpScout · importa un nuovo rapporto per aggiornare',
+    'sub_import_success': 'Importati {count} endpoint MASQUE da WarpScout.',
+    'sub_err_unsupported_protocol':
+        'Questo non è un rapporto di scansione MASQUE. Importa un rapporto WarpScout MASQUE H3 o H2.',
     'sub_name': 'Nome abbonamento',
     'sub_url': 'URL HTTPS abbonamento',
     'sub_url_hint': 'Supporta collegamenti HTTPS fino a 2.048 caratteri.',
@@ -1562,6 +1663,13 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'Brak subskrypcji punktów końcowych',
     'sub_empty_hint':
         'Importuj listy tekstowe HTTPS MASQUE (IPv4:Port@Notatka, [IPv6]:Port@Notatka lub Domena:Port@Notatka).',
+    'sub_import_warpscout': 'Importuj raport WarpScout',
+    'sub_warpscout_source':
+        'Zaimportowano lokalnie z WarpScout · zaimportuj nowy raport, aby zaktualizować',
+    'sub_import_success':
+        'Zaimportowano {count} punktów końcowych MASQUE z WarpScout.',
+    'sub_err_unsupported_protocol':
+        'To nie jest raport skanowania MASQUE. Zaimportuj raport WarpScout MASQUE H3 lub H2.',
     'sub_name': 'Nazwa subskrypcji',
     'sub_url': 'Adres HTTPS subskrypcji',
     'sub_url_hint': 'Obsługuje linki HTTPS do 2048 znaków.',
@@ -1656,6 +1764,13 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'ยังไม่มีรายการสมัครปลายทาง',
     'sub_empty_hint':
         'นำเข้ารายการข้อความธรรมดา MASQUE ผ่าน HTTPS (IPv4:Port@Note, [IPv6]:Port@Note หรือ Domain:Port@Note)',
+    'sub_import_warpscout': 'นำเข้ารายงาน WarpScout',
+    'sub_warpscout_source':
+        'นำเข้าจาก WarpScout ในเครื่อง · นำเข้ารายงานใหม่เพื่ออัปเดต',
+    'sub_import_success':
+        'นำเข้าจุดเชื่อมต่อ MASQUE {count} รายการจาก WarpScout แล้ว',
+    'sub_err_unsupported_protocol':
+        'นี่ไม่ใช่รายงานสแกน MASQUE โปรดนำเข้ารายงาน WarpScout MASQUE H3 หรือ H2',
     'sub_name': 'ชื่อรายการสมัคร',
     'sub_url': 'ลิงก์ HTTPS ของรายการสมัคร',
     'sub_url_hint': 'รองรับลิงก์ HTTPS ความยาวสูงสุด 2,048 อักขระ',
@@ -1748,6 +1863,12 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'Поки що немає підписок',
     'sub_empty_hint':
         'Імпортуйте текстовий список HTTPS MASQUE (IPv4:порт@нотатка, [IPv6]:порт@нотатка або Домен:порт@нотатка).',
+    'sub_import_warpscout': 'Імпортувати звіт WarpScout',
+    'sub_warpscout_source':
+        'Локально імпортовано з WarpScout · імпортуйте новий звіт для оновлення',
+    'sub_import_success': 'Імпортовано точок MASQUE з WarpScout: {count}.',
+    'sub_err_unsupported_protocol':
+        'Це не звіт сканування MASQUE. Імпортуйте звіт WarpScout MASQUE H3 або H2.',
     'sub_name': 'Назва підписки',
     'sub_url': 'HTTPS-посилання підписки',
     'sub_url_hint': 'Підтримує посилання HTTPS до 2 048 символів.',
@@ -1839,6 +1960,12 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_empty': 'Chưa có đăng ký điểm cuối nào',
     'sub_empty_hint':
         'Nhập danh sách văn bản thuần HTTPS MASQUE (IPv4:Cổng@Ghi chú, [IPv6]:Cổng@Ghi chú hoặc Miền:Cổng@Ghi chú).',
+    'sub_import_warpscout': 'Nhập báo cáo WarpScout',
+    'sub_warpscout_source':
+        'Đã nhập cục bộ từ WarpScout · nhập báo cáo mới để cập nhật',
+    'sub_import_success': 'Đã nhập {count} điểm cuối MASQUE từ WarpScout.',
+    'sub_err_unsupported_protocol':
+        'Đây không phải báo cáo quét MASQUE. Hãy nhập báo cáo WarpScout MASQUE H3 hoặc H2.',
     'sub_name': 'Tên đăng ký',
     'sub_url': 'Liên kết đăng ký HTTPS',
     'sub_url_hint': 'Hỗ trợ liên kết HTTPS tối đa 2.048 ký tự.',
