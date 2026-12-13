@@ -592,7 +592,7 @@ jobs:
           cp -- "$source_dir"/*.apk "$artifact_dir/"
           (
             cd "$artifact_dir"
-            sha256sum *.apk > SHA256SUMS
+            sha256sum -- *.apk > SHA256SUMS
           )
 
       - name: Preserve verified Android APKs
