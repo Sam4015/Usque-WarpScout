@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:usque_gui/services/masque_discovery.dart';
+import 'package:usque/services/masque_discovery.dart';
 
 void main() {
   group('MasqueDiscovery', () {
