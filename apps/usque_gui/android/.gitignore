@@ -10,3 +10,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+/app/libs/warpscout.aar
+/app/src/main/assets/warpscout-LICENSE.txt

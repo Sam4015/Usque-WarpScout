@@ -51,6 +51,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private val identityExecutor = Executors.newSingleThreadExecutor()
+    private val warpScoutScanHost by lazy { WarpScoutScanHost { methodHandler.exportUpstreamDocument(it) } }
     private val tvInput by lazy { TvInputHost(this) }
     private val recentsVisibility by lazy { recentsVisibilityController(this) }
     private val protonVerificationWindow by lazy { ProtonVerificationWindow(this) }
@@ -542,6 +543,7 @@ class MainActivity : FlutterFragmentActivity() {
         AndroidUiPluginRegistration.registerWith(flutterEngine)
         tvInput.attach(flutterEngine)
         ensureEngineComponents()
+        warpScoutScanHost.attach(flutterEngine.dartExecutor.binaryMessenger)
         engineMethodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         engineMethodChannel?.setMethodCallHandler { call, result ->
             if (call.method == "completeProtonHumanVerification") {
@@ -666,6 +668,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onDestroy() {
+        warpScoutScanHost.close()
         tvInput.dispose()
         protonVerificationWindow.hostStopped()
         pendingChainFileResult?.success(null)

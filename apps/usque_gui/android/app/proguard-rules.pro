@@ -14,3 +14,7 @@
 -keepclassmembers class * {
     @androidx.annotation.Keep <methods>;
 }
+
+# Optional gomobile API is accessed by exact name.
+-keep class mobileapi.** { *; }
+-keep class go.** { *; }
