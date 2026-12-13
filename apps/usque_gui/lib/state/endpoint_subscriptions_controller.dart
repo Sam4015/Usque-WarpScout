@@ -293,6 +293,47 @@ class EndpointSubscriptionsController extends ChangeNotifier {
     });
   }
 
+  Future<({EndpointSubscription? subscription, String? errorCode})>
+  importWarpScoutReport({
+    required String name,
+    required String reportJson,
+    required EndpointSubscriptionTier accountTier,
+  }) {
+    if (_disposed || !supported) {
+      return Future.value((
+        subscription: null,
+        errorCode: 'SUBSCRIPTION_UNAVAILABLE',
+      ));
+    }
+    final gen = _generation;
+    return _enqueue(() async {
+      try {
+        _beginMutation(gen);
+        final reply = await _dispatch(gen, <String, Object?>{
+          'action': 'import_warpscout',
+          'name': name.trim(),
+          'account_tier': accountTier.wireName,
+          'report_json': reportJson,
+        });
+        _acceptCatalog(reply, expectedGen: gen);
+        final subMap = reply['subscription'];
+        final imported = subMap is Map
+            ? EndpointSubscription.fromMap(subMap)
+            : null;
+        if (onCatalogChanged != null && gen == _generation && !_disposed) {
+          await onCatalogChanged!();
+        }
+        return (subscription: imported, errorCode: null);
+      } on Object catch (error) {
+        final code = _errorCode(error);
+        if (gen == _generation) errorCode = code;
+        return (subscription: null, errorCode: code);
+      } finally {
+        _endMutation(gen);
+      }
+    });
+  }
+
   Future<({bool ok, String? errorCode})> updateSubscription({
     required String id,
     required String name,
