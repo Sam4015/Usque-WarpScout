@@ -451,6 +451,7 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
         return;
       }
 
+      var completedAll = true;
       for (final subscription in prepared.subscriptions) {
         if (!mounted) return;
         setState(() => _focusedSubscriptionId = subscription.id);
@@ -470,6 +471,7 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
         if (!mounted) return;
         if (!completed ||
             subs.activeProbeProgress?.state == EndpointProbeState.cancelled) {
+          completedAll = false;
           break;
         }
       }
@@ -478,7 +480,11 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
         ScaffoldMessenger.maybeOf(context)
           ?..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(content: Text(strings.get('sub_scan_done'))),
+            SnackBar(
+              content: Text(
+                strings.get(completedAll ? 'sub_scan_done' : 'sub_scan_stopped'),
+              ),
+            ),
           );
       }
     } on Object {
