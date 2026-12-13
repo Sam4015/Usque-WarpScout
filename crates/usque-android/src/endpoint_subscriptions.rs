@@ -790,6 +790,7 @@ pub(crate) fn command(
             account_tier,
             report_json,
         } => {
+            let epoch = store_epoch();
             let name = validate_subscription_name(&name).map_err(|error| error.code().to_owned())?;
             let parsed = parse_warpscout_report(report_json.as_bytes())
                 .map_err(|error| error.code().to_owned())?;
@@ -832,7 +833,6 @@ pub(crate) fn command(
             if current.subscriptions.len() >= MAX_ENDPOINT_SUBSCRIPTIONS {
                 return Err(SubscriptionError::Limit.code().to_owned());
             }
-            let epoch = store_epoch();
             let now_ms = unix_ms_now();
             let subscription = EndpointSubscription {
                 id: Uuid::new_v4(),
