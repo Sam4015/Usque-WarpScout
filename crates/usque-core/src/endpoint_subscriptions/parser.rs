@@ -347,12 +347,13 @@ pub fn parse_warpscout_report(body: &[u8]) -> Result<ParsedSubscription, Subscri
     if report.get("version").and_then(Value::as_u64) != Some(1) {
         return Err(SubscriptionError::InvalidBody);
     }
-    if report
-        .get("$schema")
-        .and_then(Value::as_str)
-        .is_some_and(|schema| !schema.contains("warpscout-v1.schema.json"))
-    {
-        return Err(SubscriptionError::InvalidBody);
+    if let Some(schema_value) = report.get("$schema") {
+        let schema = schema_value
+            .as_str()
+            .ok_or(SubscriptionError::InvalidBody)?;
+        if !schema.contains("warpscout-v1.schema.json") {
+            return Err(SubscriptionError::InvalidBody);
+        }
     }
 
     match report.get("proto").and_then(Value::as_str) {
@@ -381,6 +382,27 @@ pub fn parse_warpscout_report(body: &[u8]) -> Result<ParsedSubscription, Subscri
             skipped_line_count = skipped_line_count.saturating_add(1);
             continue;
         };
+        let reported_port = item
+            .get("port")
+            .and_then(Value::as_u64)
+            .and_then(|value| u16::try_from(value).ok());
+        let reported_ip = item
+            .get("ip")
+            .and_then(Value::as_str)
+            .and_then(|value| value.parse::<IpAddr>().ok());
+        let ip_matches = match (&host, reported_ip) {
+            (SubscriptionEndpointHost::Ipv4(expected), Some(IpAddr::V4(actual))) => {
+                *expected == actual
+            }
+            (SubscriptionEndpointHost::Ipv6(expected), Some(IpAddr::V6(actual))) => {
+                *expected == actual
+            }
+            _ => false,
+        };
+        if reported_port != Some(port) || !ip_matches {
+            skipped_line_count = skipped_line_count.saturating_add(1);
+            continue;
+        }
         let id = canonical_endpoint_id(&host, Some(port));
         if !seen_ids.insert(id.clone()) {
             skipped_line_count = skipped_line_count.saturating_add(1);
