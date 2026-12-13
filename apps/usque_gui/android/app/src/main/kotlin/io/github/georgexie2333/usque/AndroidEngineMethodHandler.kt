@@ -1411,6 +1411,16 @@ internal class AndroidEngineMethodHandler(
         }
     }
 
+    fun exportWarpScoutIdentity(profileId: String): WarpScoutIdentity {
+        val catalog = loadProfileCatalog()
+        require(catalog.optString("active_profile_id") == profileId)
+        val profile = profileFromCatalog(catalog, profileId)
+        val provider = storedIdentityProvider(profileId, profile)
+        require(provider.valid && provider.provider == "consumer")
+        val sni = profile.getString("sni")
+        return WarpScoutIdentity(exportUpstreamDocument(profileId), sni)
+    }
+
     /**
      * The upstream usque `config.json` of one stored account: its decrypted
      * identity plus the endpoint pair the profile store says the account dials.

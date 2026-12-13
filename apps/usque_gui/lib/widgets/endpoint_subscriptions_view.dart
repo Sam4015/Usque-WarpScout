@@ -9,7 +9,7 @@ import '../core/usque_motion.dart';
 import '../core/usque_theme.dart';
 import '../models/app_models.dart';
 import '../models/endpoint_subscriptions.dart';
-import '../services/engine_client.dart';
+import '../services/warpscout_scan_codec.dart' show warpScoutNoteLabel;
 import '../state/app_controller.dart';
 import 'common.dart';
 import 'endpoint_subscription_dialog.dart';
@@ -333,8 +333,7 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
   bool get _canScan =>
       !app.busy &&
       !app.endpointSubscriptions.busy &&
-      !app.snapshot.isConnected &&
-      !app.snapshot.isTransitional &&
+      app.snapshot.phase == ConnectionPhase.disconnected &&
       app.activeAccountSubscriptionTier != null &&
       app.activeAccountSubscriptionTier != EndpointSubscriptionTier.zeroTrust;
 
@@ -343,7 +342,9 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     onPressed: _canScan ? _openWarpScoutScanner : null,
     icon: const Icon(LucideIcons.search, size: 18),
     label: Text(
-      app.strings.languageCode == 'ru' ? 'Поиск эндпоинтов' : 'Find endpoints',
+      app.strings.languageCode == 'ru'
+          ? 'Поиск через WarpScout'
+          : 'Scan with WarpScout',
     ),
   );
 
@@ -351,123 +352,67 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     final tier = app.activeAccountSubscriptionTier;
     if (!_canScan || tier == null) return;
     final profileId = app.activeProfile.id;
-    final report = await showDialog<String>(
+    final report = await showDialog<WarpScoutSelection>(
       context: context,
       barrierDismissible: false,
       builder: (_) => WarpScoutScanDialog(
         profileId: profileId,
         russian: app.strings.languageCode == 'ru',
         canScan: () =>
-            mounted && _canScan && app.activeProfile.id == profileId,
+            mounted &&
+            _canScan &&
+            app.activeProfile.id == profileId &&
+            app.activeAccountSubscriptionTier == tier,
       ),
     );
-    if (!mounted || report == null || !_canScan ||
+    if (!mounted ||
+        report == null ||
+        !_canScan ||
         app.activeProfile.id != profileId ||
         app.activeAccountSubscriptionTier != tier) {
       return;
     }
     final result = await app.endpointSubscriptions.importWarpScoutReport(
       name: 'WarpScout · ${DateTime.now().toIso8601String().substring(0, 16)}',
-      reportJson: report,
+      reportJson: report.json,
       accountTier: tier,
     );
     if (!mounted) return;
     if (result.subscription case final imported?) {
-      setState(() => _focusedSubscriptionId = imported.id);
+      setState(() {
+        _focusedSubscriptionId = imported.id;
+        _filter = _EndpointFilter.all;
+        _sort = _EndpointSort.defaultOrder;
+        _searchQuery = '';
+        _searchController.clear();
+      });
+      if (report.address case final address?) {
+        if (!_canScan ||
+            app.activeProfile.id != profileId ||
+            app.activeAccountSubscriptionTier != tier) {
+          return;
+        }
+        final selected = imported.endpoints
+            .where((ep) => ep.addressLabel(443) == address)
+            .firstOrNull;
+        if (selected != null) {
+          await _activateEndpoint(imported, selected);
+        } else {
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(
+              content: Text(
+                app.strings.subscriptionErrorLabel(
+                  'SUBSCRIPTION_ENDPOINT_NOT_FOUND',
+                ),
+              ),
+            ),
+          );
+        }
+      }
     } else if (result.errorCode case final code?) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(content: Text(app.strings.subscriptionErrorLabel(code))),
       );
-    }
-  }
-
-  Future<void> _importWarpScoutReport(
-    EndpointSubscriptionTier? activeTier,
-  ) async {
-    final strings = app.strings;
-    if (activeTier == null) {
-      ScaffoldMessenger.maybeOf(context)
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(strings.get('sub_verify_account'))),
-        );
-      return;
-    }
-    if (app.endpointSubscriptions.busy) return;
-
-    try {
-      final picked = await pickWarpScoutReportFile();
-      if (!mounted || picked == null) return;
-      if (picked.errorCode case final code?) {
-        ScaffoldMessenger.maybeOf(context)
-          ?..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(strings.subscriptionErrorLabel(code))),
-          );
-        return;
-      }
-      final reportJson = picked.reportJson;
-      if (reportJson == null) {
-        ScaffoldMessenger.maybeOf(context)
-          ?..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                strings.subscriptionErrorLabel('SUBSCRIPTION_INVALID_BODY'),
-              ),
-            ),
-          );
-        return;
-      }
-
-      final rawName = picked.name.trim();
-      final fileLabel = rawName.toLowerCase().endsWith('.json')
-          ? rawName.substring(0, rawName.length - 5).trim()
-          : rawName;
-      final proposedName = fileLabel.isEmpty
-          ? 'WarpScout'
-          : 'WarpScout · $fileLabel';
-      final name = String.fromCharCodes(proposedName.runes.take(64));
-      final result = await app.endpointSubscriptions.importWarpScoutReport(
-        name: name,
-        reportJson: reportJson,
-        accountTier: activeTier,
-      );
-      if (!mounted) return;
-      if (result.subscription case final imported?) {
-        setState(() => _focusedSubscriptionId = imported.id);
-        ScaffoldMessenger.maybeOf(context)
-          ?..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text(
-                strings
-                    .get('sub_import_success')
-                    .replaceAll(
-                      '{count}',
-                      imported.endpoints.length.toString(),
-                    ),
-              ),
-            ),
-          );
-      } else if (result.errorCode case final code?) {
-        ScaffoldMessenger.maybeOf(context)
-          ?..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(strings.subscriptionErrorLabel(code))),
-          );
-      }
-    } on Object {
-      if (!mounted) return;
-      ScaffoldMessenger.maybeOf(context)
-        ?..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(
-              strings.subscriptionErrorLabel('SUBSCRIPTION_UNAVAILABLE'),
-            ),
-          ),
-        );
     }
   }
 
@@ -613,17 +558,6 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                 ),
                 if (Theme.of(context).platform == TargetPlatform.android)
                   _scanButton(),
-                if (Theme.of(context).platform == TargetPlatform.android)
-                  OutlinedButton.icon(
-                    key: const ValueKey('subscription-import-warpscout'),
-                    onPressed: subs.busy
-                        ? null
-                        : () => _importWarpScoutReport(
-                            app.activeAccountSubscriptionTier,
-                          ),
-                    icon: const Icon(LucideIcons.fileJson, size: 18),
-                    label: Text(strings.get('sub_import_warpscout')),
-                  ),
               ],
             ),
           ],
@@ -719,17 +653,6 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: _scanButton(),
-          ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: OutlinedButton.icon(
-              key: const ValueKey('subscription-import-warpscout'),
-              onPressed: subs.busy
-                  ? null
-                  : () => _importWarpScoutReport(activeTier),
-              icon: const Icon(LucideIcons.fileJson, size: 18),
-              label: Text(strings.get('sub_import_warpscout')),
-            ),
           ),
         ],
         const SizedBox(height: 12),
@@ -1260,7 +1183,9 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      ep.primaryLabel(defaultPort),
+                      sub.importedFromWarpScout && ep.note.isNotEmpty
+                          ? warpScoutNoteLabel(ep.note)
+                          : ep.primaryLabel(defaultPort),
                       textDirection: ep.note.isEmpty ? TextDirection.ltr : null,
                       style: theme.textTheme.titleMedium,
                     ),

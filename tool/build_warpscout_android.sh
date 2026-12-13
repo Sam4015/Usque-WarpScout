@@ -9,33 +9,31 @@ git init -q "$work/source"
 git -C "$work/source" fetch --depth=1 https://github.com/openwarpkit/warpscout-android.git "$revision"
 git -C "$work/source" checkout --detach FETCH_HEAD
 test "$(git -C "$work/source" rev-parse HEAD)" = "$revision"
-# Only MASQUE Scan may accept an account without unrelated WireGuard keys.
-# Keep upstream account validation for every other operation.
-python3 - "$work/source/internal/warpscout/mobile_backend.go" <<'PY'
-import pathlib
-import sys
-p = pathlib.Path(sys.argv[1])
-s = p.read_text()
-start = s.index("func (b *MobileBackend) Scan(")
-end = s.index("func interruptedScanReport(", start)
-body = s[start:end]
-old = "a, err := mobileAccount(input)"
-assert body.count(old) == 1
-body = body.replace(old, """a, err := mobileAccount(input)
-	if err != nil && (scan.Protocol == core.ProtocolMASQUEH3 || scan.Protocol == core.ProtocolMASQUEH2) && scan.ThroughEndpoint == "" {
-		var m account
-		if json.Unmarshal([]byte(input.RawJSON), &m) == nil && m.Masque != nil &&
-			m.Masque.PrivateKey != "" && m.Masque.PeerPublicKey != "" &&
-			m.PrivateKey == "" && m.PeerPublicKey == "" && m.Outer == nil {
-			a, err = m, nil
-		}
-	}""")
-p.write_text(s[:start] + body + s[end:])
-PY
+# Accept MASQUE-only profiles for non-nested H2/H3, reset the per-scan
+# resolver cache, and return a bounded failure category. Keep TLS pinning.
 cd "$work/source"
-gofmt -w internal/warpscout/mobile_backend.go
+git apply --index --unidiff-zero --check "$root/tool/warpscout_android.patch"
+git apply --index --unidiff-zero "$root/tool/warpscout_android.patch"
 go test ./core ./mobileapi
-./scripts/build-mobile.sh
+go test ./internal/warpscout -run '^Test(Usque|MobileScanOptions|MobileTarget|MobileResults|Telegram|SavedTelegram|RenderMasqueConf|ExpandMasquePools)'
+# Upstream gomobile init installs gobind@latest. Pin both tools together.
+mobile_version=v0.0.0-20260818145002-f020ddb2de58
+export GOBIN="$work/bin"
+export PATH="$GOBIN:$PATH"
+go install "golang.org/x/mobile/cmd/gomobile@$mobile_version"
+go install "golang.org/x/mobile/cmd/gobind@$mobile_version"
+mkdir -p android/app/libs
+gomobile bind -target=android/arm64,android/arm,android/amd64 -androidapi=26 \
+  -ldflags="-X github.com/vernette/warpscout/mobileapi.coreVersion=${revision:0:7} -X github.com/vernette/warpscout/mobileapi.upstreamVersion=v0.19.0" \
+  -o android/app/libs/warpscout.aar ./mobileapi
+unzip -p android/app/libs/warpscout.aar classes.jar > "$work/classes.jar"
+javap -classpath "$work/classes.jar" mobileapi.Mobileapi mobileapi.Listener > "$work/api.txt"
+grep -Fq 'void start(java.lang.String, mobileapi.Listener)' "$work/api.txt"
+grep -Fq 'void cancel()' "$work/api.txt"
+grep -Fq 'void onEvent(java.lang.String)' "$work/api.txt"
+for abi in arm64-v8a armeabi-v7a x86_64; do
+  unzip -tq android/app/libs/warpscout.aar "jni/$abi/libgojni.so"
+done
 destination="$root/apps/usque_gui/android/app"
 mkdir -p "$destination/libs" "$destination/src/main/assets"
 cp android/app/libs/warpscout.aar "$destination/libs/warpscout.aar"

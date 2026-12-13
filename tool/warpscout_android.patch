@@ -1,0 +1,151 @@
+diff --git a/internal/warpscout/masque.go b/internal/warpscout/masque.go
+index 595db3f3211076b6df348bc293c4056bd6e50596..eccb61b5718d605e198db4eb7f2b29ad680d7ab0 100644
+--- a/internal/warpscout/masque.go
++++ b/internal/warpscout/masque.go
+@@ -471,0 +472,3 @@ func (t *masqueTunnel) handshake(ctx context.Context, endpoint string, timeout t
++		if progress := usqueScanProgress(ctx); progress != nil {
++			progress.dialError(err)
++		}
+diff --git a/internal/warpscout/mobile_backend.go b/internal/warpscout/mobile_backend.go
+index 14bf8ac5b6d3af7a90a23cc26494ebe0cdc3bef8..422f527fe2cbd1ddc46f99bc64dc7aac5d7ab760 100644
+--- a/internal/warpscout/mobile_backend.go
++++ b/internal/warpscout/mobile_backend.go
+@@ -89,0 +90,8 @@ func (b *MobileBackend) Scan(ctx context.Context, input core.Account, scan core.
++	if err != nil && (scan.Protocol == core.ProtocolMASQUEH3 || scan.Protocol == core.ProtocolMASQUEH2) && scan.ThroughEndpoint == "" {
++		var m account
++		if json.Unmarshal([]byte(input.RawJSON), &m) == nil && m.Masque != nil &&
++			m.Masque.PrivateKey != "" && m.Masque.PeerPublicKey != "" &&
++			m.PrivateKey == "" && m.PeerPublicKey == "" && m.Outer == nil {
++			a, err = m, nil
++		}
++	}
+@@ -109,0 +118,4 @@ func (b *MobileBackend) Scan(ctx context.Context, input core.Account, scan core.
++	var stages usqueProgress
++	if run.isMASQUE() {
++		ctx = context.WithValue(ctx, usqueProgressKey{}, &stages)
++	}
+@@ -138 +150,5 @@ func (b *MobileBackend) Scan(ctx context.Context, input core.Account, scan core.
+-		return core.ScanReport{}, noEndpointFailure(opts)
++		failure := noEndpointFailure(opts)
++		if failure.Reason == "masque_no_data" {
++			failure.Reason = stages.reason()
++		}
++		return core.ScanReport{}, failure
+@@ -738,0 +755 @@ func resetMobileState() {
++	metaAddr.Store(nil)
+diff --git a/internal/warpscout/tunnel.go b/internal/warpscout/tunnel.go
+index 2a9706c7d8e6f8ce27eb9534694cce29c27f0861..681482be00e7a79ff19099e29ddffeb6c5eadaf6 100644
+--- a/internal/warpscout/tunnel.go
++++ b/internal/warpscout/tunnel.go
+@@ -211,0 +212,4 @@ func (s *ipStack) fetch(ctx context.Context, timeout time.Duration) (string, boo
++	progress := usqueScanProgress(ctx)
++	if progress != nil {
++		progress.connected.Store(true)
++	}
+@@ -214,0 +219,3 @@ func (s *ipStack) fetch(ctx context.Context, timeout time.Duration) (string, boo
++	if progress != nil {
++		progress.resolved.Store(true)
++	}
+diff --git a/internal/warpscout/usque_diagnostics.go b/internal/warpscout/usque_diagnostics.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..ffa86c7c18ccbcf68c1bd317b5c8c6026e0672fc
+--- /dev/null
++++ b/internal/warpscout/usque_diagnostics.go
+@@ -0,0 +1,49 @@
++package warpscout
++
++import (
++	"context"
++	"crypto/x509"
++	"errors"
++	"strings"
++	"sync/atomic"
++)
++
++// One scan can span many workers. Report only the furthest stage reached;
++// never keep endpoints, credentials or raw connection errors.
++type usqueProgress struct {
++	connected, resolved, rejected, pinMismatch atomic.Bool
++}
++type usqueProgressKey struct{}
++
++func usqueScanProgress(ctx context.Context) *usqueProgress {
++	p, _ := ctx.Value(usqueProgressKey{}).(*usqueProgress)
++	return p
++}
++
++func (p *usqueProgress) dialError(err error) {
++	if err == nil {
++		return
++	}
++	var invalid x509.CertificateInvalidError
++	if errors.As(err, &invalid) && strings.Contains(invalid.Detail, "different public key") {
++		p.pinMismatch.Store(true)
++	}
++	if strings.HasPrefix(err.Error(), "login failed!") {
++		p.rejected.Store(true)
++	}
++}
++
++func (p *usqueProgress) reason() string {
++	switch {
++	case p.resolved.Load():
++		return "masque_https"
++	case p.connected.Load():
++		return "masque_dns"
++	case p.rejected.Load():
++		return "masque_rejected"
++	case p.pinMismatch.Load():
++		return "masque_pin"
++	default:
++		return "masque_connect"
++	}
++}
+diff --git a/internal/warpscout/usque_diagnostics_test.go b/internal/warpscout/usque_diagnostics_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..5a393e7849faabbe5c4fcf4003b65a05a71aad82
+--- /dev/null
++++ b/internal/warpscout/usque_diagnostics_test.go
+@@ -0,0 +1,42 @@
++package warpscout
++
++import (
++	"context"
++	"crypto/x509"
++	"errors"
++	"fmt"
++	"testing"
++)
++
++func TestUsqueScanStages(t *testing.T) {
++	p := new(usqueProgress)
++	ctx := context.WithValue(context.Background(), usqueProgressKey{}, p)
++	if usqueScanProgress(ctx) != p || usqueScanProgress(context.Background()) != nil {
++		t.Fatal("wrong scan scope")
++	}
++	check := func(want string) {
++		t.Helper()
++		if got := p.reason(); got != want {
++			t.Fatalf("%s instead of %s", got, want)
++		}
++	}
++	p.dialError(errors.New("sensitive text"))
++	check("masque_connect")
++	p.dialError(fmt.Errorf("tls: %w", x509.CertificateInvalidError{Cert: &x509.Certificate{}, Reason: 10, Detail: "different public key"}))
++	check("masque_pin")
++	p.dialError(errors.New("login failed! possible invalid account"))
++	check("masque_rejected")
++	p.connected.Store(true)
++	check("masque_dns")
++	p.resolved.Store(true)
++	check("masque_https")
++}
++
++func TestUsqueResetMeta(t *testing.T) {
++	addr := "192.0.2.1:443"
++	metaAddr.Store(&addr)
++	resetMobileState()
++	if metaAddr.Load() != nil {
++		t.Fatal("stale address from previous scan")
++	}
++}

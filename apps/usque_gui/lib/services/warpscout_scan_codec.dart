@@ -17,30 +17,136 @@ class WarpScoutScanOptions {
     required this.protocol,
     this.ipv6 = false,
     this.checkTelegram = true,
+    this.durability = false,
+    this.profileSni = true,
+    this.longTimeout = false,
+    this.full = false,
   });
 
   final WarpScoutProtocol protocol;
   final bool ipv6;
   final bool checkTelegram;
+  final bool durability;
+  final bool profileSni;
+  final bool longTimeout;
+  final bool full;
 
   Map<String, Object> toPayload() => {
     'protocol': protocol.wireName,
     'ipv6': ipv6,
     'checkTelegram': checkTelegram,
-    'port': 443,
-    'timeoutSec': 5,
-    'jobs': 8,
-    'samplePerSubnet': 4,
-    'tunnelPingCount': 3,
-    'masqueAttempts': 2,
-    'mtu': 1280,
-    'bestBy': 'ping',
+    'durability': durability,
+    'profileSni': profileSni,
+    'timeoutSec': longTimeout ? 5 : 2,
+    'full': full && protocol == WarpScoutProtocol.h2,
   };
+}
+
+String _code(Object? raw, int size) =>
+    raw is String && raw.length == size && RegExp(r'^[a-zA-Z]+$').hasMatch(raw)
+    ? raw.toUpperCase()
+    : '';
+
+String _flag(String country) => String.fromCharCodes(
+  country.codeUnits.map((letter) => letter - 65 + 0x1f1e6),
+);
+
+// Usque stores imported subscription metadata as a text note. The COLO
+// country is the ISO suffix of the location, not the separate Exit region.
+String warpScoutNoteLabel(String note) {
+  final location = RegExp(r'(?:^| · |, )([A-Z]{2})(?= · |$)').firstMatch(note);
+  return location == null ? note : '${_flag(location[1]!)} $note';
+}
+
+enum WarpScoutSort { latency, telegram }
+
+class WarpScoutEndpoint {
+  WarpScoutEndpoint._(this._row);
+
+  final Map<String, Object> _row;
+  late final int _importBytes =
+      utf8.encode(jsonEncode(jsonEncode(_row))).length + 1;
+  String get address => _row['endpoint']! as String;
+  String get ip => _row['ip']! as String;
+  String get colo => _row['node'] as String? ?? '';
+  String get country => _row['node_country'] as String? ?? '';
+  String get city => _row['node_city'] as String? ?? '';
+  late final String locationLabel = [
+    if (country.isNotEmpty) _flag(country),
+    [
+      if (colo.isNotEmpty) 'COLO $colo',
+      [city, country].where((s) => s.isNotEmpty).join(', '),
+    ].where((s) => s.isNotEmpty).join(' · '),
+  ].where((s) => s.isNotEmpty).join(' ');
+  bool? get telegram => _row['telegram'] as bool?;
+  num? get latency => (_row['tun_ping_ms'] ?? _row['ping_ms']) as num?;
+
+  static int compare(
+    WarpScoutEndpoint a,
+    WarpScoutEndpoint b,
+    WarpScoutSort sort,
+  ) {
+    if (sort == WarpScoutSort.telegram) {
+      final comparison = (a.telegram == true ? 0 : 1).compareTo(
+        b.telegram == true ? 0 : 1,
+      );
+      if (comparison != 0) return comparison;
+    }
+    final comparison = (a.latency ?? double.infinity).compareTo(
+      b.latency ?? double.infinity,
+    );
+    return comparison != 0 ? comparison : a.address.compareTo(b.address);
+  }
+}
+
+class WarpScoutReport {
+  WarpScoutReport(this.protocol, this.endpoints, {this.tested = 0});
+
+  final WarpScoutProtocol protocol;
+  final List<WarpScoutEndpoint> endpoints;
+  final int tested;
+  late final int distinctIps = endpoints.map((e) => e.ip).toSet().length;
+
+  // Preserve the Android request and subscription bounds independently of
+  // the number of working results visible in the scanner.
+  static const maxSaved = 512;
+  List<WarpScoutEndpoint> forImport({
+    WarpScoutEndpoint? selected,
+    bool onePerIp = false,
+  }) {
+    final ips = <String>{};
+    final rows = <WarpScoutEndpoint>[];
+    var remaining = 224 * 1024;
+    for (final ep in [?selected, ...endpoints]) {
+      if (rows.isNotEmpty && ep == selected) continue;
+      if (rows.length >= maxSaved) break;
+      if (onePerIp && !ips.add(ep.ip)) continue;
+      // report_json is itself a string in the Android command envelope.
+      remaining -= ep._importBytes;
+      if (remaining < 0) break;
+      rows.add(ep);
+    }
+    return rows;
+  }
+
+  String toImportJson({WarpScoutEndpoint? selected, bool onePerIp = false}) =>
+      jsonEncode({
+        'version': 1,
+        'proto': protocol.wireName,
+        'working': forImport(
+          selected: selected,
+          onePerIp: onePerIp,
+        ).map((ep) => ep._row).toList(),
+      });
+}
+
+class WarpScoutEmptyReport extends FormatException {
+  const WarpScoutEmptyReport() : super('No working MASQUE endpoints');
 }
 
 /// Converts a completed mobileapi scan event to the existing v1 local
 /// endpoint-import format. Failed candidates never become selectable.
-String warpScoutCompletedReport(
+WarpScoutReport warpScoutCompletedReport(
   String eventJson,
   WarpScoutProtocol expectedProtocol,
 ) {
@@ -58,10 +164,12 @@ String warpScoutCompletedReport(
     throw const FormatException('Invalid WarpScout scan report');
   }
 
-  final working = <Map<String, Object>>[];
+  final working = <WarpScoutEndpoint>[];
   final seen = <String>{};
   for (final item in report['results'] as List) {
-    if (item is! Map || item['working'] != true) continue;
+    if (item is! Map || item['working'] != true || item['durable'] != true) {
+      continue;
+    }
     final endpoint = item['endpoint'];
     if (endpoint is! String || endpoint.length > 128) continue;
     final split = endpoint.lastIndexOf(':');
@@ -70,7 +178,11 @@ String warpScoutCompletedReport(
     if (host.startsWith('[') && host.endsWith(']')) {
       host = host.substring(1, host.length - 1);
     }
-    final ip = InternetAddress.tryParse(host);
+    if (host.contains('%')) continue;
+    final parsed = InternetAddress.tryParse(host);
+    final ip = parsed == null
+        ? null
+        : InternetAddress.fromRawAddress(parsed.rawAddress);
     final port = int.tryParse(endpoint.substring(split + 1));
     if (ip == null || port == null || port < 1 || port > 65535) {
       continue;
@@ -85,6 +197,27 @@ String warpScoutCompletedReport(
       'port': port,
       'torn': false,
     };
+    final node = _code(item['node'], 3);
+    final country = _code(item['country'], 2);
+    final region = _code(item['region'], 2);
+    if (node.isNotEmpty) row['node'] = node;
+    if (country.isNotEmpty) row['node_country'] = country;
+    if (region.isNotEmpty) row['seen_as'] = region;
+    if (item['nodeLocation'] case final String location) {
+      var city = location.trim();
+      if (country.isNotEmpty) {
+        if (city.toUpperCase() == country) {
+          city = '';
+        } else if (city.toUpperCase().endsWith(', $country')) {
+          city = city.substring(0, city.length - 4).trim();
+        }
+      }
+      if (city.isNotEmpty &&
+          city.length <= 64 &&
+          RegExp(r"^[\p{L}\p{M} .’'()-]+$", unicode: true).hasMatch(city)) {
+        row['node_city'] = city;
+      }
+    }
     for (final entry in const {
       'endpointPingMs': 'ping_ms',
       'tunnelPingMs': 'tun_ping_ms',
@@ -92,22 +225,28 @@ String warpScoutCompletedReport(
       'speedMbps': 'speed_mbps',
     }.entries) {
       final value = item[entry.key];
-      if (value is num && value.isFinite && value >= 0) {
+      if (value is num &&
+          value.isFinite &&
+          value >= 0 &&
+          (!entry.key.endsWith('PingMs') || value > 0)) {
         row[entry.value] = value;
       }
     }
     if (item['telegram'] case final bool available) {
       row['telegram'] = available;
     }
-    working.add(row);
-    if (working.length == 256) break;
+    working.add(WarpScoutEndpoint._(row));
   }
   if (working.isEmpty) {
-    throw const FormatException('No working MASQUE endpoints');
+    throw const WarpScoutEmptyReport();
   }
-  return jsonEncode({
-    'version': 1,
-    'proto': expectedProtocol.wireName,
-    'working': working,
-  });
+  working.sort(
+    (a, b) => WarpScoutEndpoint.compare(a, b, WarpScoutSort.latency),
+  );
+  final tested = report['testedCount'];
+  return WarpScoutReport(
+    expectedProtocol,
+    working,
+    tested: tested is int && tested >= working.length ? tested : 0,
+  );
 }

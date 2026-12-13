@@ -57,10 +57,12 @@ class MainActivity : FlutterFragmentActivity() {
         WarpScoutScanHost(
             vpnActive = {
                 val manager = getSystemService(ConnectivityManager::class.java)
-                manager?.getNetworkCapabilities(manager.activeNetwork)
-                    ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+                val network = manager?.activeNetwork
+                network == null ||
+                    manager.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) != false
             },
-            exportIdentity = { methodHandler.exportUpstreamDocument(it) },
+            canStart = { controlClient.lastSnapshot["phase"] == "disconnected" },
+            exportIdentity = { methodHandler.exportWarpScoutIdentity(it) },
         )
     }
     private val tvInput by lazy { TvInputHost(this) }
@@ -519,6 +521,7 @@ class MainActivity : FlutterFragmentActivity() {
                 if (::methodHandler.isInitialized) {
                     methodHandler.observeSnapshot(snapshot)
                 }
+                if (snapshot["phase"] != "disconnected") warpScoutScanHost.cancel()
                 eventSink?.success(snapshot)
             }
         methodHandler =
@@ -670,6 +673,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onStop() {
+        warpScoutScanHost.cancel()
         tvInput.stopped()
         protonVerificationWindow.hostStopped()
         if (::controlClient.isInitialized) {

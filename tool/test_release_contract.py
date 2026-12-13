@@ -444,7 +444,15 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
     def test_signing_batch_retains_per_platform_protection_and_separate_publish(self) -> None:
         for name in ("windows", "android", "macos"):
             job = self.job(name)
-            self.assertIn("needs: release-gate", job)
+            if name == "android":
+                self.assertIn("needs: [release-gate, warpscout]", job)
+                self.assertIn("sha256sum --check warpscout.sha256", job)
+                scanner = self.job("warpscout")
+                self.assertIn("needs: release-gate", scanner)
+                self.assertIn("uses: ./.github/workflows/warpscout.yml", scanner)
+                self.assertNotIn("secrets:", scanner)
+            else:
+                self.assertIn("needs: release-gate", job)
             self.assertIn("environment: release-signing", job)
             self.assertNotIn("max-parallel: 1", job)
         linux = self.job("linux")

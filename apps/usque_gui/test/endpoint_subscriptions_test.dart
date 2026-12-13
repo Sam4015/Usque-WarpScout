@@ -250,6 +250,26 @@ class SubscriptionTestEngine extends SceneEngine
     switch (action) {
       case 'list':
         return catalogPayload();
+      case 'import_warp_scout':
+        final report = jsonDecode(request['report_json'] as String) as Map;
+        final imported = <String, Object?>{
+          'id': 'scan',
+          'revision': 'rev-1',
+          'name': request['name'],
+          'url': 'https://warpscout-import.invalid/masque-h3',
+          'account_tier': request['account_tier'],
+          'auto_refresh': 'off',
+          'endpoints': [
+            for (final ep in report['working'] as List)
+              {
+                'id': ep['endpoint'],
+                'host': {'kind': 'ipv4', 'value': ep['ip']},
+                'port': ep['port'],
+              },
+          ],
+        };
+        subscriptions.add(imported);
+        return {...catalogPayload(), 'subscription': imported};
       case 'select_endpoint':
         final subId = request['subscription_id'] as String;
         final epId = request['endpoint_id'] as String;
@@ -791,6 +811,82 @@ void main() {
         expect(tester.takeException(), isNull);
       }
     },
+  );
+
+  testWidgets(
+    'WarpScout imports the list and applies the chosen endpoint to the active profile',
+    (tester) async {
+      final engine = SubscriptionTestEngine()..subscriptions.clear();
+      addTearDown(engine.closeEvents);
+      const channel = MethodChannel('io.github.georgexie2333.usque/warpscout');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'available') return true;
+        if (call.method == 'start') {
+          expect(call.arguments['profile_id'], engine.storedActiveProfileId);
+          expect(call.arguments['protocol'], 'masque');
+          expect(call.arguments['ipv6'], false);
+        }
+        if (call.method != 'status') return null;
+        return {
+          'state': 'completed',
+          'event': jsonEncode({
+            'schemaVersion': 1,
+            'type': 'completed',
+            'operation': 'scan',
+            'payload': {
+              'protocol': 'masque',
+              'results': [
+                for (final i in [1, 2])
+                  {
+                    'endpoint': '162.159.193.$i:8443',
+                    'working': true,
+                    'durable': true,
+                    'endpointPingMs': i * 10,
+                  },
+              ],
+            },
+          }),
+        };
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final app = await _pumpSubApp(
+        tester,
+        engine,
+        tab: ProfilesTab.subscriptions,
+      );
+      final importButton = find.byKey(
+        const ValueKey('subscription-import-warpscout'),
+      );
+      expect(importButton, findsNothing);
+      expect(find.text('Import WarpScout report'), findsNothing);
+      expect(find.byKey(const ValueKey('subscription-add')), findsOneWidget);
+      expect(find.textContaining('JSON'), findsNothing);
+      await tester.tap(
+        find.byKey(const ValueKey('subscription-scan-warpscout')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Start'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('162.159.193.2:8443'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save and apply'));
+      await tester.pumpAndSettle();
+      expect(
+        engine.subCalls
+            .where((c) => c['action'] == 'select_endpoint')
+            .single['endpoint_id'],
+        '162.159.193.2:8443',
+      );
+      expect(importButton, findsNothing);
+      expect(find.text('Import WarpScout report'), findsNothing);
+      expect(
+        find.byKey(const ValueKey('subscription-scan-warpscout')),
+        findsOneWidget,
+      );
+      expect(app.activeProfile.endpointSubscriptionId, 'scan');
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
   testWidgets(

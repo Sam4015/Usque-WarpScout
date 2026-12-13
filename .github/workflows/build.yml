@@ -1,6 +1,8 @@
 name: Build
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main, dev]
     types: [opened, synchronize, reopened, ready_for_review, edited]
@@ -415,9 +417,14 @@ jobs:
         shell: pwsh
         run: Remove-Item apps/usque_gui/android/local.properties -Force -ErrorAction SilentlyContinue
 
+  warpscout:
+    if: ${{ !inputs.macos_utun && !inputs.macos_tun_e2e && !inputs.macos_live_warp && !inputs.android_per_app_e2e && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    uses: ./.github/workflows/warpscout.yml
+
   android:
     name: Android ARMv8, x64, ARMv7, and universal compile
     if: ${{ !inputs.macos_utun && !inputs.macos_tun_e2e && !inputs.macos_live_warp && !inputs.android_per_app_e2e && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    needs: warpscout
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
@@ -428,6 +435,15 @@ jobs:
 
       - name: Verify vendored native sources and notices
         run: python tool/check_openvpn_sources.py
+
+      - name: Restore WarpScout built without signing credentials
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: warpscout-${{ github.sha }}
+          path: apps/usque_gui/android/app
+      - name: Check embedded scanner inputs
+        working-directory: apps/usque_gui/android/app
+        run: sha256sum --check warpscout.sha256
 
       - name: Install Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -473,6 +489,10 @@ jobs:
       - name: Resolve locked Flutter packages
         working-directory: apps/usque_gui
         run: flutter --suppress-analytics pub get --enforce-lockfile
+
+      - name: Test WarpScout and endpoint subscriptions
+        working-directory: apps/usque_gui
+        run: flutter --suppress-analytics test --no-pub test/warpscout_scan_codec_test.dart test/warpscout_scan_dialog_test.dart test/endpoint_subscriptions_test.dart
 
       - name: Create ephemeral build-only signing identity
         env:
@@ -550,6 +570,7 @@ jobs:
               --zipalign "$android_sdk/build-tools/36.0.0/zipalign"
             entries="$RUNNER_TEMP/$name.entries"
             unzip -Z1 "$apk" > "$entries"
+            unzip -p "$apk" assets/warpscout-LICENSE.txt | cmp - apps/usque_gui/android/app/src/main/assets/warpscout-LICENSE.txt
             actual_abis="$(
               sed -nE 's#^lib/([^/]+)/.*#\1#p' "$entries" |
                 sort -u |
@@ -561,6 +582,7 @@ jobs:
             }
             for abi in ${expected_abis[$name]}; do
               grep -q "^lib/$abi/libusque_android\.so$" "$entries"
+              grep -Fxq "lib/$abi/libgojni.so" "$entries"
             done
             if grep -Eq 'kernel_blob\.bin|libVkLayer_khronos_validation\.so' "$entries"; then
               echo "$name contains a forbidden debug artifact." >&2

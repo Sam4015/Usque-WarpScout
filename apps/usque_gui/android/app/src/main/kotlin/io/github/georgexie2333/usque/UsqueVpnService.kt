@@ -2742,6 +2742,7 @@ class UsqueVpnService : VpnService() {
                 "delete",
                 "refresh",
                 "cancel_refresh",
+                "import_warp_scout",
                 "select_endpoint",
                 "deactivate",
                 "set_pinned",

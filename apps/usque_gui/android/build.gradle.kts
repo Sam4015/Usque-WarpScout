@@ -38,7 +38,9 @@ subprojects {
                 // The preferences JNI plugin inherits Flutter's older NDK by
                 // default. Keep its native build on Usque's pinned toolchain.
                 finalizeDsl {
+                    it.compileSdk = 36
                     it.ndkVersion = "29.0.14206865"
+                    it.defaultConfig.ndk.abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64"))
                     it.externalNativeBuild.cmake.version = "3.22.1"
                 }
             }
