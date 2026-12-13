@@ -399,6 +399,13 @@ pub fn parse_warpscout_report(body: &[u8]) -> Result<ParsedSubscription, Subscri
         {
             note_parts.push(node.to_owned());
         }
+        if let Some(exit_region) = item
+            .get("seen_as")
+            .and_then(Value::as_str)
+            .filter(|value| !value.is_empty())
+        {
+            note_parts.push(format!("Exit {exit_region}"));
+        }
         let city = item
             .get("node_city")
             .and_then(Value::as_str)
@@ -432,6 +439,14 @@ pub fn parse_warpscout_report(body: &[u8]) -> Result<ParsedSubscription, Subscri
             .filter(|value| value.is_finite() && *value > 0.0)
         {
             note_parts.push(format!("{mbps:.1} Mbps"));
+        }
+
+        if let Some(loss) = item
+            .get("loss_pct")
+            .and_then(Value::as_f64)
+            .filter(|value| value.is_finite() && *value > 0.0)
+        {
+            note_parts.push(format!("{loss:.1}% loss"));
         }
 
         endpoints.push(SubscriptionEndpoint {
