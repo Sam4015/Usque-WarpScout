@@ -529,6 +529,9 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     }
   }
 
+  String _telegramKey(String subscriptionId, String endpointId) =>
+      '$subscriptionId:$endpointId';
+
   Future<void> _testTelegram(
     EndpointSubscription subscription,
     SubscriptionEndpoint endpoint,
@@ -537,23 +540,25 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     // this as a test of a different subscription or merely selected endpoint.
     if (app.activeProfile.mode != OperatingMode.vpn ||
         !app.snapshot.isConnected ||
+        app.busy ||
         app.activeProfile.endpointSubscriptionId != subscription.id ||
         subscription.activeEndpoint?.endpoint.id != endpoint.id) {
       return;
     }
-    setState(() => _telegramTesting.add(endpoint.id));
+    final key = _telegramKey(subscription.id, endpoint.id);
+    setState(() => _telegramTesting.add(key));
     try {
       final result = await TelegramConnectivityProbe.check();
       if (!mounted) return;
-      setState(() => _telegramResults[endpoint.id] = result);
+      setState(() => _telegramResults[key] = result);
     } on Object {
       if (!mounted) return;
       setState(
-        () => _telegramResults[endpoint.id] =
+        () => _telegramResults[key] =
             const TelegramConnectivityResult(reachable: false),
       );
     } finally {
-      if (mounted) setState(() => _telegramTesting.remove(endpoint.id));
+      if (mounted) setState(() => _telegramTesting.remove(key));
     }
   }
 
@@ -872,8 +877,8 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                   focused.id,
                   retained.id,
                 ),
-                telegramResult: _telegramResults[retained.id],
-                telegramTesting: _telegramTesting.contains(retained.id),
+                telegramResult: _telegramResults[_telegramKey(focused.id, retained.id)],
+                telegramTesting: _telegramTesting.contains(_telegramKey(focused.id, retained.id)),
                 connectedTunProbeBlocked: connectedTunProbeBlocked,
               ),
             for (final ep in endpoints)
@@ -886,8 +891,8 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                 canActivate: canActivate,
                 probe: probeResults[ep.id],
                 probingThisEndpoint: subs.isProbingEndpoint(focused.id, ep.id),
-                telegramResult: _telegramResults[ep.id],
-                telegramTesting: _telegramTesting.contains(ep.id),
+                telegramResult: _telegramResults[_telegramKey(focused.id, ep.id)],
+                telegramTesting: _telegramTesting.contains(_telegramKey(focused.id, ep.id)),
                 connectedTunProbeBlocked: connectedTunProbeBlocked,
               ),
             if (isFocusedActive)
@@ -1478,6 +1483,7 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                     sub.activeEndpoint?.endpoint.id == ep.id &&
                     app.snapshot.isConnected &&
                     app.activeProfile.mode == OperatingMode.vpn &&
+                    !app.busy &&
                     !telegramTesting
                 ? () => _testTelegram(sub, ep)
                 : null,
