@@ -391,7 +391,10 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
               content: Text(
                 strings
                     .get('sub_import_success')
-                    .replaceAll('{count}', imported.endpoints.length.toString()),
+                    .replaceAll(
+                      '{count}',
+                      imported.endpoints.length.toString(),
+                    ),
               ),
             ),
           );
@@ -408,7 +411,9 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
         ?..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(strings.subscriptionErrorLabel('SUBSCRIPTION_UNAVAILABLE')),
+            content: Text(
+              strings.subscriptionErrorLabel('SUBSCRIPTION_UNAVAILABLE'),
+            ),
           ),
         );
     }
@@ -1015,27 +1020,27 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
               itemBuilder: (_) => [
                 if (!focused.importedFromWarpScout)
                   PopupMenuItem(
-                  key: const ValueKey('subscription-edit'),
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      const Icon(LucideIcons.pencil, size: 18),
-                      const SizedBox(width: 12),
-                      Text(strings.get('sub_edit')),
-                    ],
+                    key: const ValueKey('subscription-edit'),
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        const Icon(LucideIcons.pencil, size: 18),
+                        const SizedBox(width: 12),
+                        Text(strings.get('sub_edit')),
+                      ],
+                    ),
                   ),
-                ),
                 if (!focused.importedFromWarpScout)
                   PopupMenuItem(
-                  value: 'copy',
-                  child: Row(
-                    children: [
-                      const Icon(LucideIcons.copy, size: 18),
-                      const SizedBox(width: 12),
-                      Text(strings.get('sub_copy_url')),
-                    ],
+                    value: 'copy',
+                    child: Row(
+                      children: [
+                        const Icon(LucideIcons.copy, size: 18),
+                        const SizedBox(width: 12),
+                        Text(strings.get('sub_copy_url')),
+                      ],
+                    ),
                   ),
-                ),
                 if (isFocusedActive)
                   PopupMenuItem(
                     value: 'deactivate',
