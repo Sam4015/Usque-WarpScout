@@ -17,10 +17,19 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
         'Return this account to your automatic, manual, or built-in preset endpoint settings.',
     'sub_empty': 'No endpoint subscriptions yet',
     'sub_empty_hint':
-        'Import HTTPS plain-text MASQUE endpoint lists or a WarpScout JSON scan report (MASQUE only).',
+        'Search for MASQUE H3/H2 endpoints directly in Usque or add a public HTTPS endpoint list.',
     'sub_import_warpscout': 'Import WarpScout report',
     'sub_warpscout_source':
-        'Imported locally from WarpScout · refresh by importing a new report',
+        'Built-in Usque MASQUE scan · rerun the scan to retest these candidates',
+    'sub_scan_masque': 'Find MASQUE H3/H2',
+    'sub_scan_masque_running': 'Scanning H3/H2…',
+    'sub_scan_done': 'MASQUE scan finished. Reachable endpoints are marked with latency.',
+    'sub_telegram_test': 'Check Telegram through this endpoint',
+    'sub_telegram_requires_active':
+        'Activate this endpoint and connect in VPN mode before checking Telegram.',
+    'sub_telegram_checking': 'Checking Telegram…',
+    'sub_telegram_reachable': 'Telegram available · {ms} ms · {dc}',
+    'sub_telegram_unavailable': 'Telegram unavailable through this endpoint',
     'sub_import_success': 'Imported {count} MASQUE endpoints from WarpScout.',
     'sub_err_unsupported_protocol':
         'This is not a MASQUE scan report. Import a WarpScout MASQUE H3 or H2 report.',
@@ -1065,10 +1074,19 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
         'Возвращает этот аккаунт к автоматическим, ручным или встроенным параметрам.',
     'sub_empty': 'Пока нет подписок на конечные точки',
     'sub_empty_hint':
-        'Импортируйте HTTPS-список MASQUE или JSON-отчёт WarpScout (только MASQUE).',
+        'Ищите MASQUE H3/H2 прямо в Usque или добавьте публичный HTTPS-список конечных точек.',
     'sub_import_warpscout': 'Импортировать отчёт WarpScout',
     'sub_warpscout_source':
-        'Локальный импорт WarpScout · для обновления импортируйте новый отчёт',
+        'Встроенный поиск Usque · повторите сканирование, чтобы перепроверить узлы',
+    'sub_scan_masque': 'Найти MASQUE H3/H2',
+    'sub_scan_masque_running': 'Сканирование H3/H2…',
+    'sub_scan_done': 'Поиск MASQUE завершён. Доступные узлы отмечены задержкой.',
+    'sub_telegram_test': 'Проверить Telegram через эту точку',
+    'sub_telegram_requires_active':
+        'Сначала активируйте эту точку и подключитесь в режиме VPN.',
+    'sub_telegram_checking': 'Проверяем Telegram…',
+    'sub_telegram_reachable': 'Telegram доступен · {ms} мс · {dc}',
+    'sub_telegram_unavailable': 'Telegram недоступен через эту точку',
     'sub_import_success': 'Импортировано точек MASQUE из WarpScout: {count}.',
     'sub_err_unsupported_protocol':
         'Это не отчёт MASQUE. Нужен отчёт WarpScout для MASQUE H3 или H2.',
