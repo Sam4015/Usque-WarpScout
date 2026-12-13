@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import '../models/app_models.dart';
+import '../models/endpoint_subscriptions.dart';
 import '../models/diagnostics_models.dart';
 import '../services/engine_client.dart';
 
@@ -231,6 +233,57 @@ class PreviewEngine
         };
         _subscriptions.add(created);
         return _subscriptionListPayload(subscription: created);
+      case 'import_warp_scout':
+        final report = jsonDecode(request['report_json'] as String);
+        if (report is! Map || report['version'] != 1) {
+          throw const EngineException(
+            'SUBSCRIPTION_INVALID_BODY',
+            'Invalid WarpScout report.',
+          );
+        }
+        final protocol = report['proto'] as String?;
+        if (protocol != 'masque' && protocol != 'masque-h2') {
+          throw const EngineException(
+            'SUBSCRIPTION_UNSUPPORTED_PROTOCOL',
+            'Unsupported WarpScout protocol.',
+          );
+        }
+        final working = report['working'] as List? ?? const <Object?>[];
+        final endpoints = <Map<String, Object?>>[];
+        for (final raw in working) {
+          if (raw is! Map) continue;
+          final ip = raw['ip'] as String?;
+          final port = raw['port'] as int?;
+          if (ip == null || port == null) continue;
+          final ipv6 = ip.contains(':');
+          endpoints.add(<String, Object?>{
+            'id': '${ipv6 ? 'v6' : 'v4'}:$ip:$port',
+            'host': <String, Object?>{
+              'kind': ipv6 ? 'ipv6' : 'ipv4',
+              'value': ip,
+            },
+            'port': port,
+            'note': 'WarpScout MASQUE ${protocol == 'masque-h2' ? 'H2' : 'H3'}',
+            'pinned': false,
+          });
+        }
+        final id = 'sub-${++_subRevision}';
+        final imported = <String, Object?>{
+          'id': id,
+          'revision': 'rev-$_subRevision',
+          'name': request['name'] as String? ?? 'WarpScout',
+          'url': protocol == 'masque-h2'
+              ? warpScoutImportedUrlH2
+              : warpScoutImportedUrlH3,
+          'account_tier': request['account_tier'] as String? ?? 'free',
+          'auto_refresh': 'off',
+          'last_refreshed_at_unix_ms': DateTime.now().millisecondsSinceEpoch,
+          'skipped_line_count': 0,
+          'selected_endpoint_id': endpoints.firstOrNull?['id'],
+          'endpoints': endpoints,
+        };
+        _subscriptions.add(imported);
+        return _subscriptionListPayload(subscription: imported);
       case 'update':
         final id = request['id'];
         final index = _subscriptions.indexWhere((s) => s['id'] == id);
