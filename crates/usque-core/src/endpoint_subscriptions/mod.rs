@@ -519,7 +519,7 @@ impl EndpointSubscriptionCommand {
             Some("list") => &["action", "known_revision"],
             Some("list_page") => &["action", "catalog_revision", "offset"],
             Some("add") => &["action", "name", "url", "account_tier", "auto_refresh"],
-            Some("import_warpscout") => &["action", "name", "account_tier", "report_json"],
+            Some("import_warp_scout") => &["action", "name", "account_tier", "report_json"],
             Some("update") => &[
                 "action",
                 "id",
