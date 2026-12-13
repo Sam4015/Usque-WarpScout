@@ -15,6 +15,7 @@ import 'common.dart';
 import 'endpoint_subscription_dialog.dart';
 import 'tv_text_input.dart';
 import 'usque_dialog.dart';
+import 'warpscout_scan_dialog.dart';
 import 'zero_trust_endpoint_warning.dart';
 
 enum _EndpointFilter { all, ipv4, ipv6, domain, pinned }
@@ -329,6 +330,57 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     }
   }
 
+  bool get _canScan =>
+      !app.busy &&
+      !app.endpointSubscriptions.busy &&
+      !app.snapshot.isConnected &&
+      !app.snapshot.isTransitional &&
+      app.activeAccountSubscriptionTier != null &&
+      app.activeAccountSubscriptionTier != EndpointSubscriptionTier.zeroTrust;
+
+  Widget _scanButton() => OutlinedButton.icon(
+    key: const ValueKey('subscription-scan-warpscout'),
+    onPressed: _canScan ? _openWarpScoutScanner : null,
+    icon: const Icon(LucideIcons.search, size: 18),
+    label: Text(
+      app.strings.languageCode == 'ru' ? 'Поиск эндпоинтов' : 'Find endpoints',
+    ),
+  );
+
+  Future<void> _openWarpScoutScanner() async {
+    final tier = app.activeAccountSubscriptionTier;
+    if (!_canScan || tier == null) return;
+    final profileId = app.activeProfile.id;
+    final report = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => WarpScoutScanDialog(
+        profileId: profileId,
+        russian: app.strings.languageCode == 'ru',
+        canScan: () =>
+            mounted && _canScan && app.activeProfile.id == profileId,
+      ),
+    );
+    if (!mounted || report == null || !_canScan ||
+        app.activeProfile.id != profileId ||
+        app.activeAccountSubscriptionTier != tier) {
+      return;
+    }
+    final result = await app.endpointSubscriptions.importWarpScoutReport(
+      name: 'WarpScout · ${DateTime.now().toIso8601String().substring(0, 16)}',
+      reportJson: report,
+      accountTier: tier,
+    );
+    if (!mounted) return;
+    if (result.subscription case final imported?) {
+      setState(() => _focusedSubscriptionId = imported.id);
+    } else if (result.errorCode case final code?) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(app.strings.subscriptionErrorLabel(code))),
+      );
+    }
+  }
+
   Future<void> _importWarpScoutReport(
     EndpointSubscriptionTier? activeTier,
   ) async {
@@ -560,6 +612,8 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                   label: Text(strings.get('sub_add')),
                 ),
                 if (Theme.of(context).platform == TargetPlatform.android)
+                  _scanButton(),
+                if (Theme.of(context).platform == TargetPlatform.android)
                   OutlinedButton.icon(
                     key: const ValueKey('subscription-import-warpscout'),
                     onPressed: subs.busy
@@ -662,6 +716,10 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
         _buildToolbar(context, focused),
         if (Theme.of(context).platform == TargetPlatform.android) ...[
           const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: _scanButton(),
+          ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: OutlinedButton.icon(

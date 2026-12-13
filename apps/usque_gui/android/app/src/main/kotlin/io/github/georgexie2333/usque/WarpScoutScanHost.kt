@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Flutter channel. Only a bounded scan report and progress counters do.
  */
 internal class WarpScoutScanHost(
+    private val vpnActive: () -> Boolean,
     private val exportIdentity: (String) -> ByteArray,
 ) {
     companion object {
@@ -54,6 +55,8 @@ internal class WarpScoutScanHost(
                                 (protocol != "masque" && protocol != "masque-h2")
                             ) {
                                 result.error("INVALID_ARGUMENT", "Invalid scan options.", null)
+                            } else if (vpnActive()) {
+                                result.error("WARPSCOUT_VPN_ACTIVE", "Disconnect VPN before scanning.", null)
                             } else if (!available() || closed) {
                                 result.error("WARPSCOUT_UNAVAILABLE", "Scanner is not linked.", null)
                             } else if (!occupied.compareAndSet(false, true)) {
@@ -89,6 +92,7 @@ internal class WarpScoutScanHost(
         var document: ByteArray? = null
         try {
             if (cancelRequested.get()) return
+            require(!vpnActive())
             document = exportIdentity(profile)
             val config = JSONObject(document.toString(Charsets.UTF_8))
             // Managed Zero Trust identities must not be used by this scanner.
@@ -127,11 +131,13 @@ internal class WarpScoutScanHost(
                     if (method.name == "onEvent" && args?.size == 1) {
                         val raw = args[0] as? String
                         if (raw != null) onEvent(raw)
+                        if (vpnActive()) cancelRequested.set(true)
                         if (cancelRequested.get()) cancelNative()
                     }
                     null
                 }
             if (cancelRequested.get()) return
+            require(!vpnActive())
             api.getMethod("start", String::class.java, listenerType).invoke(null, request.toString(), listener)
             if (status["state"] == "running") {
                 status = mapOf("state" to "error", "code" to "WARPSCOUT_NO_REPORT")

@@ -11,6 +11,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.drawable.Icon
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
@@ -51,7 +53,16 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private val identityExecutor = Executors.newSingleThreadExecutor()
-    private val warpScoutScanHost by lazy { WarpScoutScanHost { methodHandler.exportUpstreamDocument(it) } }
+    private val warpScoutScanHost by lazy {
+        WarpScoutScanHost(
+            vpnActive = {
+                val manager = getSystemService(ConnectivityManager::class.java)
+                manager?.getNetworkCapabilities(manager.activeNetwork)
+                    ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+            },
+            exportIdentity = { methodHandler.exportUpstreamDocument(it) },
+        )
+    }
     private val tvInput by lazy { TvInputHost(this) }
     private val recentsVisibility by lazy { recentsVisibilityController(this) }
     private val protonVerificationWindow by lazy { ProtonVerificationWindow(this) }
