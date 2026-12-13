@@ -205,14 +205,16 @@ pub struct EndpointSubscription {
 
 impl EndpointSubscription {
     pub fn is_warpscout_imported(&self) -> bool {
-        matches!(self.url.as_str(), WARPSCOUT_IMPORTED_URL_H3 | WARPSCOUT_IMPORTED_URL_H2)
+        self.url == WARPSCOUT_IMPORTED_URL_H3 || self.url == WARPSCOUT_IMPORTED_URL_H2
     }
 
     pub fn warpscout_transport(&self) -> Option<TransportPolicy> {
-        match self.url.as_str() {
-            WARPSCOUT_IMPORTED_URL_H3 => Some(TransportPolicy::Http3),
-            WARPSCOUT_IMPORTED_URL_H2 => Some(TransportPolicy::Http2),
-            _ => None,
+        if self.url == WARPSCOUT_IMPORTED_URL_H3 {
+            Some(TransportPolicy::Http3)
+        } else if self.url == WARPSCOUT_IMPORTED_URL_H2 {
+            Some(TransportPolicy::Http2)
+        } else {
+            None
         }
     }
 
