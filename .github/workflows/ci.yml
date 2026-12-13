@@ -378,12 +378,12 @@ jobs:
         working-directory: apps/usque_gui
         run: dart format --output=none --set-exit-if-changed lib test
 
-      - name: Show Dart formatter patch for the imported UI files
+      - name: Show Dart formatter patch for changed Flutter files
         if: always()
         working-directory: apps/usque_gui
         run: |
-          dart format lib/core/l10n/endpoint_subscriptions.dart lib/services/engine_client.dart lib/widgets/endpoint_subscriptions_view.dart
-          git diff --no-ext-diff --unified=3 -- lib/core/l10n/endpoint_subscriptions.dart lib/services/engine_client.dart lib/widgets/endpoint_subscriptions_view.dart
+          dart format lib/core/l10n/endpoint_subscriptions.dart lib/dev/preview_engine.dart lib/services/masque_discovery.dart lib/services/telegram_connectivity_probe.dart lib/state/endpoint_subscriptions_controller.dart lib/widgets/endpoint_subscriptions_view.dart lib/widgets/home/home_endpoint_subscription.dart test/endpoint_subscriptions_test.dart test/services/masque_discovery_test.dart
+          git diff --no-ext-diff --unified=3 -- lib/core/l10n/endpoint_subscriptions.dart lib/dev/preview_engine.dart lib/services/masque_discovery.dart lib/services/telegram_connectivity_probe.dart lib/state/endpoint_subscriptions_controller.dart lib/widgets/endpoint_subscriptions_view.dart lib/widgets/home/home_endpoint_subscription.dart test/endpoint_subscriptions_test.dart test/services/masque_discovery_test.dart
 
       - name: Analyze
         working-directory: apps/usque_gui
