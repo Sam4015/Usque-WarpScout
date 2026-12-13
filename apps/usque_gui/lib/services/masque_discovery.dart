@@ -20,13 +20,16 @@ class MasqueDiscovery {
       'version': 1,
       'proto': protocol == MasqueScanProtocol.h3 ? 'masque' : 'masque-h2',
       'working': candidates
-          .map(
-            (endpoint) => <String, Object>{
-              'endpoint': '${endpoint.$1}:${endpoint.$2}',
+          .map((endpoint) {
+            final address = endpoint.$1.contains(':')
+                ? '[${endpoint.$1}]'
+                : endpoint.$1;
+            return <String, Object>{
+              'endpoint': '$address:${endpoint.$2}',
               'ip': endpoint.$1,
               'port': endpoint.$2,
-            },
-          )
+            };
+          })
           .toList(growable: false),
     });
   }
