@@ -902,6 +902,9 @@ impl ControlService {
                 catalog_revision,
                 offset,
             } => self.catalog_page(&catalog_revision, offset).await?,
+            EndpointSubscriptionCommand::ImportWarpScout { .. } => {
+                return Err(SubscriptionError::InvalidRequest.into());
+            }
             EndpointSubscriptionCommand::Add {
                 name,
                 url,
