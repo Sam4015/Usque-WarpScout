@@ -488,4 +488,3 @@ pub fn parse_warpscout_report(body: &[u8]) -> Result<ParsedSubscription, Subscri
         skipped_line_count,
     })
 }
-
