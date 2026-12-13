@@ -334,6 +334,97 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     }
   }
 
+  Future<void> _importWarpScoutReport(
+    EndpointSubscriptionTier? activeTier,
+  ) async {
+    final strings = app.strings;
+    final subs = app.endpointSubscriptions;
+    if (activeTier == null) {
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(strings.get('sub_verify_account'))),
+        );
+      return;
+    }
+    if (_scanInProgress || subs.busy || subs.probeRunning) return;
+
+    try {
+      final picked = await pickWarpScoutReportFile();
+      if (!mounted || picked == null) return;
+      if (picked.errorCode case final code?) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(strings.subscriptionErrorLabel(code))),
+          );
+        return;
+      }
+      final reportJson = picked.reportJson;
+      if (reportJson == null) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                strings.subscriptionErrorLabel('SUBSCRIPTION_INVALID_BODY'),
+              ),
+            ),
+          );
+        return;
+      }
+
+      final rawName = picked.name.trim();
+      final fileLabel = rawName.toLowerCase().endsWith('.json')
+          ? rawName.substring(0, rawName.length - 5).trim()
+          : rawName;
+      final proposedName = fileLabel.isEmpty
+          ? 'WarpScout'
+          : 'WarpScout · $fileLabel';
+      final name = String.fromCharCodes(proposedName.runes.take(64));
+      final result = await subs.importWarpScoutReport(
+        name: name,
+        reportJson: reportJson,
+        accountTier: activeTier,
+      );
+      if (!mounted) return;
+      if (result.subscription case final imported?) {
+        setState(() => _focusedSubscriptionId = imported.id);
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                strings
+                    .get('sub_import_success')
+                    .replaceAll(
+                      '{count}',
+                      imported.endpoints.length.toString(),
+                    ),
+              ),
+            ),
+          );
+      } else if (result.errorCode case final code?) {
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(strings.subscriptionErrorLabel(code))),
+          );
+      }
+    } on Object {
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              strings.subscriptionErrorLabel('SUBSCRIPTION_UNAVAILABLE'),
+            ),
+          ),
+        );
+    }
+  }
+
   Future<void> _scanMasque(EndpointSubscriptionTier? activeTier) async {
     final strings = app.strings;
     final subs = app.endpointSubscriptions;
@@ -606,7 +697,17 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                   icon: const Icon(LucideIcons.plus),
                   label: Text(strings.get('sub_add')),
                 ),
-                if (Theme.of(context).platform == TargetPlatform.android)
+                if (Theme.of(context).platform == TargetPlatform.android) ...[
+                  OutlinedButton.icon(
+                    key: const ValueKey('subscription-import-warpscout'),
+                    onPressed: _scanInProgress || subs.busy || subs.probeRunning
+                        ? null
+                        : () => _importWarpScoutReport(
+                            app.activeAccountSubscriptionTier,
+                          ),
+                    icon: const Icon(LucideIcons.fileJson, size: 18),
+                    label: Text(strings.get('sub_import_warpscout')),
+                  ),
                   OutlinedButton.icon(
                     key: const ValueKey('subscription-scan-masque'),
                     onPressed: _scanInProgress || subs.busy || subs.probeRunning
@@ -627,6 +728,7 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                       ),
                     ),
                   ),
+                ],
               ],
             ),
           ],
@@ -719,9 +821,20 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
         _buildToolbar(context, focused),
         if (Theme.of(context).platform == TargetPlatform.android) ...[
           const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: OutlinedButton.icon(
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                key: const ValueKey('subscription-import-warpscout'),
+                onPressed: _scanInProgress || subs.busy || subs.probeRunning
+                    ? null
+                    : () => _importWarpScoutReport(activeTier),
+                icon: const Icon(LucideIcons.fileJson, size: 18),
+                label: Text(strings.get('sub_import_warpscout')),
+              ),
+              OutlinedButton.icon(
               key: const ValueKey('subscription-scan-masque'),
               onPressed: _scanInProgress || subs.busy || subs.probeRunning
                   ? null
@@ -740,7 +853,7 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                       : 'sub_scan_masque',
                 ),
               ),
-            ),
+            ],
           ),
         ],
         const SizedBox(height: 12),
@@ -995,7 +1108,13 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                   _relativeUpdated(strings, focused.lastRefreshedAtUnixMs),
                 ),
                 if (focused.importedFromWarpScout)
-                  HintText(strings.get('sub_warpscout_source'))
+                  HintText(
+                    strings.get(
+                      focused.name.startsWith('Usque MASQUE ')
+                          ? 'sub_warpscout_source'
+                          : 'sub_warpscout_imported_source',
+                    ),
+                  )
                 else
                   HintText(_refreshLabel(strings, focused.autoRefresh)),
                 if (focused.skippedLineCount > 0)
