@@ -17,8 +17,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Return this account to your automatic, manual, or built-in preset endpoint settings.',
     'sub_empty': 'No endpoint subscriptions yet',
-    'sub_empty_hint':
-        'Search for MASQUE H3/H2 endpoints directly in Usque or add a public HTTPS endpoint list.',
+    'sub_empty_hint': 'On Android, find MASQUE H3/H2 in Usque; you can also import a WarpScout report or add a public HTTPS endpoint list.',
     'sub_import_warpscout': 'Import WarpScout report',
     'sub_warpscout_source': 'MASQUE scan/import · rescan or import a fresh report to update.',
     'sub_scan_masque': 'Find MASQUE H3/H2',
@@ -126,8 +125,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate': '停用当前订阅',
     'sub_deactivate_hint': '将此账号恢复为原有的自动、手动或内置预设端点设置。',
     'sub_empty': '暂无端点订阅',
-    'sub_empty_hint':
-        '导入 HTTPS 纯文本 MASQUE 端点列表（支持 IPv4:端口@备注、[IPv6]:端口@备注 或 域名:端口@备注）。',
+    'sub_empty_hint': '在 Android 上可通过 Usque 查找 MASQUE H3/H2；也可导入 WarpScout 报告或添加公开的 HTTPS 端点列表。',
     'sub_import_warpscout': '导入 WarpScout 报告',
     'sub_warpscout_source': 'MASQUE 扫描/导入结果 · 重新扫描或导入新报告以更新。',
     'sub_scan_masque': '查找 MASQUE H3/H2',
@@ -222,8 +220,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate': '停用目前訂閱',
     'sub_deactivate_hint': '將此帳戶恢復為原有的自動、手動或內置預設端點設定。',
     'sub_empty': '暫無端點訂閱',
-    'sub_empty_hint':
-        '匯入 HTTPS 純文字 MASQUE 端點清單（支援 IPv4:埠@備註、[IPv6]:埠@備註 或 域名:埠@備註）。',
+    'sub_empty_hint': '在 Android 上可透過 Usque 尋找 MASQUE H3/H2；亦可匯入 WarpScout 報告或新增公開的 HTTPS 端點清單。',
     'sub_import_warpscout': '匯入 WarpScout 報告',
     'sub_warpscout_source': 'MASQUE 掃描／匯入結果 · 重新掃描或匯入新報告以更新。',
     'sub_scan_masque': '尋找 MASQUE H3/H2',
@@ -318,8 +315,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate': '停用目前訂閱',
     'sub_deactivate_hint': '將此帳號回復為原有的自動、手動或內建預設端點設定。',
     'sub_empty': '尚無端點訂閱',
-    'sub_empty_hint':
-        '匯入 HTTPS 純文字 MASQUE 端點清單（支援 IPv4:連接埠@備註、[IPv6]:連接埠@備註 或 網域:連接埠@備註）。',
+    'sub_empty_hint': '在 Android 上可透過 Usque 尋找 MASQUE H3/H2；也可匯入 WarpScout 報告或新增公開的 HTTPS 端點清單。',
     'sub_import_warpscout': '匯入 WarpScout 報告',
     'sub_warpscout_source': 'MASQUE 掃描／匯入結果 · 重新掃描或匯入新報告以更新。',
     'sub_scan_masque': '尋找 MASQUE H3/H2',
@@ -415,8 +411,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate': 'サブスクリプションの使用を停止',
     'sub_deactivate_hint': 'このアカウントを自動・手動・内蔵プリセット設定に戻します。',
     'sub_empty': 'エンドポイントサブスクリプションはまだありません',
-    'sub_empty_hint':
-        'HTTPS プレーンテキストの MASQUE リスト（IPv4:Port@備考、[IPv6]:Port@備考、Domain:Port@備考）を取り込みます。',
+    'sub_empty_hint': 'Android では Usque で MASQUE H3/H2 を検索できます。WarpScout レポートのインポートや公開 HTTPS エンドポイントリストの追加も可能です。',
     'sub_import_warpscout': 'WarpScout レポートをインポート',
     'sub_warpscout_source': 'MASQUE のスキャン／インポート結果 · 再スキャンするか新しいレポートをインポートして更新します。',
     'sub_scan_masque': 'MASQUE H3/H2 を検索',
@@ -512,8 +507,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate': '구독 사용 중지',
     'sub_deactivate_hint': '이 계정을 자동, 수동 또는 기본 제공 프리셋 설정으로 되돌립니다.',
     'sub_empty': '아직 엔드포인트 구독이 없습니다',
-    'sub_empty_hint':
-        'HTTPS 일반 텍스트 MASQUE 목록(IPv4:포트@메모, [IPv6]:포트@메모, 도메인:포트@메모)을 가져옵니다.',
+    'sub_empty_hint': 'Android에서는 Usque에서 MASQUE H3/H2를 검색할 수 있습니다. WarpScout 보고서를 가져오거나 공개 HTTPS 엔드포인트 목록을 추가할 수도 있습니다.',
     'sub_import_warpscout': 'WarpScout 보고서 가져오기',
     'sub_warpscout_source': 'MASQUE 검색/가져오기 결과 · 다시 검색하거나 새 보고서를 가져와 업데이트하세요.',
     'sub_scan_masque': 'MASQUE H3/H2 찾기',
@@ -611,8 +605,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Devuelve esta cuenta a la configuración automática, manual o preestablecida.',
     'sub_empty': 'Aún no hay suscripciones',
-    'sub_empty_hint':
-        'Importa listas MASQUE en texto plano HTTPS (IPv4:Puerto@Nota, [IPv6]:Puerto@Nota o Dominio:Puerto@Nota).',
+    'sub_empty_hint': 'En Android, busca MASQUE H3/H2 en Usque; también puedes importar un informe de WarpScout o añadir una lista pública de endpoints HTTPS.',
     'sub_import_warpscout': 'Importar informe de WarpScout',
     'sub_warpscout_source': 'Resultado de escaneo/importación MASQUE · vuelve a escanear o importa un informe nuevo para actualizar.',
     'sub_scan_masque': 'Buscar MASQUE H3/H2',
@@ -722,8 +715,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Retorna esta conta para o modo automático, manual ou predefinido.',
     'sub_empty': 'Nenhuma assinatura de endpoints ainda',
-    'sub_empty_hint':
-        'Importe listas HTTPS em texto simples MASQUE (IPv4:Porta@Nota, [IPv6]:Porta@Nota ou Domínio:Porta@Nota).',
+    'sub_empty_hint': 'No Android, encontre MASQUE H3/H2 no Usque; também pode importar um relatório do WarpScout ou adicionar uma lista pública de endpoints HTTPS.',
     'sub_import_warpscout': 'Importar relatório do WarpScout',
     'sub_warpscout_source': 'Resultado da verificação/importação MASQUE · execute outra verificação ou importe um novo relatório para atualizar.',
     'sub_scan_masque': 'Encontrar MASQUE H3/H2',
@@ -831,8 +823,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Rétablit le mode automatique, manuel ou prédéfini sur ce compte.',
     'sub_empty': 'Aucun abonnement pour le moment',
-    'sub_empty_hint':
-        'Importez une liste texte HTTPS MASQUE (IPv4:Port@Note, [IPv6]:Port@Note ou Domaine:Port@Note).',
+    'sub_empty_hint': 'Sur Android, recherchez MASQUE H3/H2 dans Usque ; vous pouvez aussi importer un rapport WarpScout ou ajouter une liste publique de points de terminaison HTTPS.',
     'sub_import_warpscout': 'Importer un rapport WarpScout',
     'sub_warpscout_source': 'Résultat d’analyse/d’importation MASQUE · relancez l’analyse ou importez un nouveau rapport pour actualiser.',
     'sub_scan_masque': 'Rechercher MASQUE H3/H2',
@@ -941,8 +932,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Zet dit account terug naar automatische, handmatige of ingebouwde preset-instellingen.',
     'sub_empty': 'Nog geen eindpunt-abonnementen',
-    'sub_empty_hint':
-        'Importeer HTTPS-tekstlijsten met MASQUE-eindpunten (IPv4:Poort@Notitie, [IPv6]:Poort@Notitie of Domein:Poort@Notitie).',
+    'sub_empty_hint': 'Zoek op Android naar MASQUE H3/H2 in Usque; je kunt ook een WarpScout-rapport importeren of een openbare HTTPS-endpointlijst toevoegen.',
     'sub_import_warpscout': 'WarpScout-rapport importeren',
     'sub_warpscout_source': 'MASQUE-scan-/importresultaat · scan opnieuw of importeer een nieuw rapport om bij te werken.',
     'sub_scan_masque': 'MASQUE H3/H2 zoeken',
@@ -1049,8 +1039,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Bu hesabı otomatik, elle veya yerleşik ön ayar uç noktalarına döndürür.',
     'sub_empty': 'Henüz uç nokta aboneliği yok',
-    'sub_empty_hint':
-        'HTTPS düz metin MASQUE listelerini içe aktarın (IPv4:Port@Not, [IPv6]:Port@Not veya AlanAdı:Port@Not).',
+    'sub_empty_hint': 'Android'de Usque ile MASQUE H3/H2 arayın; ayrıca WarpScout raporu içe aktarabilir veya herkese açık bir HTTPS uç nokta listesi ekleyebilirsiniz.',
     'sub_import_warpscout': 'WarpScout raporunu içe aktar',
     'sub_warpscout_source': 'MASQUE tarama/içe aktarma sonucu · güncellemek için yeniden tarayın veya yeni rapor içe aktarın.',
     'sub_scan_masque': 'MASQUE H3/H2 bul',
@@ -1158,8 +1147,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Возвращает этот аккаунт к автоматическим, ручным или встроенным параметрам.',
     'sub_empty': 'Пока нет подписок на конечные точки',
-    'sub_empty_hint':
-        'Ищите MASQUE H3/H2 прямо в Usque или добавьте публичный HTTPS-список конечных точек.',
+    'sub_empty_hint': 'На Android ищите MASQUE H3/H2 прямо в Usque; также можно импортировать отчёт WarpScout или добавить публичный HTTPS-список узлов.',
     'sub_import_warpscout': 'Импортировать отчёт WarpScout',
     'sub_warpscout_source': 'Результат сканирования/импорта MASQUE · повторите сканирование или импортируйте новый отчёт для обновления.',
     'sub_scan_masque': 'Найти MASQUE H3/H2',
@@ -1264,8 +1252,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'این حساب را به تنظیمات خودکار، دستی یا پیش‌تنظیم داخلی برمی‌گرداند.',
     'sub_empty': 'هنوز اشتراک نقطه پایانی وجود ندارد',
-    'sub_empty_hint':
-        'فهرست‌های متنی HTTPS برای MASQUE را وارد کنید (IPv4:Port@Note، [IPv6]:Port@Note یا Domain:Port@Note).',
+    'sub_empty_hint': 'در Android می‌توانید MASQUE H3/H2 را در Usque پیدا کنید؛ همچنین می‌توانید گزارش WarpScout را وارد یا فهرست عمومی نقاط پایانی HTTPS را اضافه کنید.',
     'sub_import_warpscout': 'وارد کردن گزارش WarpScout',
     'sub_warpscout_source': 'نتیجه اسکن/درون‌ریزی MASQUE · برای به‌روزرسانی دوباره اسکن کنید یا گزارش تازه‌ای وارد کنید.',
     'sub_scan_masque': 'یافتن MASQUE H3/H2',
@@ -1372,8 +1359,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'يعيد هذا الحساب إلى إعدادات نقطة النهاية التلقائية أو اليدوية أو المدمجة.',
     'sub_empty': 'لا توجد اشتراكات نقاط نهاية بعد',
-    'sub_empty_hint':
-        'استورد قوائم MASQUE النصية عبر HTTPS (بصيغة IPv4:Port@Note أو [IPv6]:Port@Note أو Domain:Port@Note).',
+    'sub_empty_hint': 'على Android، ابحث عن MASQUE H3/H2 داخل Usque؛ ويمكنك أيضًا استيراد تقرير WarpScout أو إضافة قائمة عامة لنقاط نهاية HTTPS.',
     'sub_import_warpscout': 'استيراد تقرير WarpScout',
     'sub_warpscout_source': 'نتيجة فحص/استيراد MASQUE · أعد الفحص أو استورد تقريرًا جديدًا للتحديث.',
     'sub_scan_masque': 'العثور على MASQUE H3/H2',
@@ -1477,8 +1463,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Setzt dieses Konto auf automatische, manuelle oder integrierte Voreinstellungen zurück.',
     'sub_empty': 'Noch keine Endpunkt-Abonnements',
-    'sub_empty_hint':
-        'Importieren Sie HTTPS-Klartextlisten für MASQUE (IPv4:Port@Notiz, [IPv6]:Port@Notiz oder Domain:Port@Notiz).',
+    'sub_empty_hint': 'Unter Android kannst du MASQUE H3/H2 in Usque suchen; außerdem kannst du einen WarpScout-Bericht importieren oder eine öffentliche HTTPS-Endpunktliste hinzufügen.',
     'sub_import_warpscout': 'WarpScout-Bericht importieren',
     'sub_warpscout_source': 'MASQUE-Scan-/Import-Ergebnis · erneut scannen oder einen neuen Bericht importieren.',
     'sub_scan_masque': 'MASQUE H3/H2 suchen',
@@ -1586,8 +1571,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Mengembalikan akun ini ke pengaturan endpoint otomatis, manual, atau prasetel bawaan.',
     'sub_empty': 'Belum ada langganan endpoint',
-    'sub_empty_hint':
-        'Impor daftar teks biasa MASQUE HTTPS (IPv4:Port@Catatan, [IPv6]:Port@Catatan, atau Domain:Port@Catatan).',
+    'sub_empty_hint': 'Di Android, cari MASQUE H3/H2 di Usque; Anda juga dapat mengimpor laporan WarpScout atau menambahkan daftar endpoint HTTPS publik.',
     'sub_import_warpscout': 'Impor laporan WarpScout',
     'sub_warpscout_source': 'Hasil pemindaian/impor MASQUE · pindai ulang atau impor laporan baru untuk memperbarui.',
     'sub_scan_masque': 'Cari MASQUE H3/H2',
@@ -1695,8 +1679,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Riporta questo account alle impostazioni automatiche, manuali o predefinite.',
     'sub_empty': 'Nessun abbonamento ancora presente',
-    'sub_empty_hint':
-        'Importa elenchi testuali HTTPS MASQUE (IPv4:Porta@Nota, [IPv6]:Porta@Nota o Dominio:Porta@Nota).',
+    'sub_empty_hint': 'Su Android, cerca MASQUE H3/H2 in Usque; puoi anche importare un report WarpScout o aggiungere un elenco pubblico di endpoint HTTPS.',
     'sub_import_warpscout': 'Importa rapporto WarpScout',
     'sub_warpscout_source': 'Risultato scansione/importazione MASQUE · ripeti la scansione o importa un nuovo report per aggiornare.',
     'sub_scan_masque': 'Trova MASQUE H3/H2',
@@ -1803,8 +1786,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Przywraca automatyczne, ręczne lub wbudowane ustawienia punktu końcowego.',
     'sub_empty': 'Brak subskrypcji punktów końcowych',
-    'sub_empty_hint':
-        'Importuj listy tekstowe HTTPS MASQUE (IPv4:Port@Notatka, [IPv6]:Port@Notatka lub Domena:Port@Notatka).',
+    'sub_empty_hint': 'Na Androidzie wyszukaj MASQUE H3/H2 w Usque; możesz też zaimportować raport WarpScout lub dodać publiczną listę punktów końcowych HTTPS.',
     'sub_import_warpscout': 'Importuj raport WarpScout',
     'sub_warpscout_source': 'Wynik skanowania/importu MASQUE · uruchom skanowanie ponownie lub zaimportuj nowy raport.',
     'sub_scan_masque': 'Znajdź MASQUE H3/H2',
@@ -1912,8 +1894,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'คืนค่าบัญชีนี้กลับสู่การตั้งค่าอัตโนมัติ กำหนดเอง หรือค่าที่ตั้งไว้ในตัว',
     'sub_empty': 'ยังไม่มีรายการสมัครปลายทาง',
-    'sub_empty_hint':
-        'นำเข้ารายการข้อความธรรมดา MASQUE ผ่าน HTTPS (IPv4:Port@Note, [IPv6]:Port@Note หรือ Domain:Port@Note)',
+    'sub_empty_hint': 'บน Android ค้นหา MASQUE H3/H2 ใน Usque ได้ และยังนำเข้ารายงาน WarpScout หรือเพิ่มรายการจุดปลายทาง HTTPS สาธารณะได้ด้วย',
     'sub_import_warpscout': 'นำเข้ารายงาน WarpScout',
     'sub_warpscout_source': 'ผลการสแกน/นำเข้า MASQUE · สแกนอีกครั้งหรือนำเข้ารายงานใหม่เพื่ออัปเดต',
     'sub_scan_masque': 'ค้นหา MASQUE H3/H2',
@@ -2019,8 +2000,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Повертає цей обліковий запис до автоматичних, ручних або вбудованих налаштувань.',
     'sub_empty': 'Поки що немає підписок',
-    'sub_empty_hint':
-        'Імпортуйте текстовий список HTTPS MASQUE (IPv4:порт@нотатка, [IPv6]:порт@нотатка або Домен:порт@нотатка).',
+    'sub_empty_hint': 'На Android шукайте MASQUE H3/H2 в Usque; також можна імпортувати звіт WarpScout або додати публічний список HTTPS-точок.',
     'sub_import_warpscout': 'Імпортувати звіт WarpScout',
     'sub_warpscout_source': 'Результат сканування/імпорту MASQUE · повторіть сканування або імпортуйте новий звіт.',
     'sub_scan_masque': 'Знайти MASQUE H3/H2',
@@ -2124,8 +2104,7 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Đưa tài khoản này về thiết lập tự động, thủ công hoặc cài sẵn tích hợp.',
     'sub_empty': 'Chưa có đăng ký điểm cuối nào',
-    'sub_empty_hint':
-        'Nhập danh sách văn bản thuần HTTPS MASQUE (IPv4:Cổng@Ghi chú, [IPv6]:Cổng@Ghi chú hoặc Miền:Cổng@Ghi chú).',
+    'sub_empty_hint': 'Trên Android, hãy tìm MASQUE H3/H2 trong Usque; bạn cũng có thể nhập báo cáo WarpScout hoặc thêm danh sách điểm cuối HTTPS công khai.',
     'sub_import_warpscout': 'Nhập báo cáo WarpScout',
     'sub_warpscout_source': 'Kết quả quét/nhập MASQUE · quét lại hoặc nhập báo cáo mới để cập nhật.',
     'sub_scan_masque': 'Tìm MASQUE H3/H2',
