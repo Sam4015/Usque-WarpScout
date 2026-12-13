@@ -234,6 +234,7 @@ fn store_persists_atomically_and_rejects_unknown_command_fields() {
 
     assert!(EndpointSubscriptionCommand::parse(r#"{"action":"list","extra":1}"#).is_err());
     assert!(EndpointSubscriptionCommand::parse(r#"{"action":"list"}"#).is_ok());
+    assert!(EndpointSubscriptionCommand::parse(r#"{"action":"import_warpscout","name":"Scan","account_tier":"free","report_json":"{}"}"#).is_ok());
 
     store.clear().unwrap();
     assert!(store.load_or_default().unwrap().subscriptions.is_empty());
@@ -301,4 +302,125 @@ fn interrupted_delete_leaves_the_catalog_entry_retryable_and_the_account_unbound
         })
         .unwrap();
     assert!(store.load_or_default().unwrap().subscriptions.is_empty());
+}
+
+
+#[test]
+fn warpscout_json_import_keeps_working_masque_endpoints_and_quality_notes() {
+    let report = r#"{
+        "$schema":"https://raw.githubusercontent.com/openwarpkit/warpscout-android/android/schema/warpscout-v1.schema.json",
+        "version":1,
+        "proto":"masque",
+        "total":2,
+        "working_count":2,
+        "best":"162.159.193.10:2408",
+        "picks":[],
+        "working":[
+            {
+                "endpoint":"162.159.193.10:2408",
+                "ip":"162.159.193.10",
+                "port":2408,
+                "seen_as":"FI",
+                "node":"HEL",
+                "node_city":"Helsinki",
+                "node_country":"FI",
+                "ping_ms":11.4,
+                "tun_ping_ms":8.9,
+                "loss_pct":0.0,
+                "speed_mbps":100.5,
+                "measured":true,
+                "torn":false
+            },
+            {
+                "endpoint":"[2606:4700:103::2]:443",
+                "ip":"2606:4700:103::2",
+                "port":443,
+                "seen_as":"DE",
+                "node":"FRA",
+                "node_city":"Frankfurt",
+                "node_country":"DE",
+                "ping_ms":22.0,
+                "tun_ping_ms":null,
+                "loss_pct":null,
+                "speed_mbps":null,
+                "measured":false,
+                "torn":false
+            }
+        ],
+        "torn":[]
+    }"#;
+
+    let parsed = parse_warpscout_report(report.as_bytes()).unwrap();
+    assert_eq!(parsed.endpoints.len(), 2);
+    assert_eq!(parsed.endpoints[0].host, SubscriptionEndpointHost::Ipv4("162.159.193.10".parse().unwrap()));
+    assert_eq!(parsed.endpoints[0].port, Some(2408));
+    assert!(parsed.endpoints[0].note.contains("HEL"));
+    assert!(parsed.endpoints[0].note.contains("Helsinki"));
+    assert!(parsed.endpoints[0].note.contains("9 ms"));
+    assert!(parsed.endpoints[0].note.contains("100.5 Mbps"));
+    assert_eq!(parsed.endpoints[1].host, SubscriptionEndpointHost::Ipv6("2606:4700:103::2".parse().unwrap()));
+    assert_eq!(parsed.skipped_line_count, 0);
+}
+
+#[test]
+fn warpscout_json_import_accepts_android_wrapper_and_rejects_non_masque() {
+    let report = r#"{
+        "version":1,
+        "proto":"masque-h2",
+        "total":1,
+        "working_count":1,
+        "best":"162.159.193.10:2408",
+        "picks":[],
+        "working":[{
+            "endpoint":"162.159.193.10:2408",
+            "ip":"162.159.193.10",
+            "port":2408,
+            "seen_as":null,
+            "node":null,
+            "node_city":null,
+            "node_country":null,
+            "ping_ms":10.0,
+            "tun_ping_ms":null,
+            "loss_pct":null,
+            "speed_mbps":null,
+            "measured":false,
+            "torn":false
+        }],
+        "torn":[]
+    }"#;
+    let wrapped = format!(r#"{{"format":"json","report":{report}}}"#);
+    assert_eq!(parse_warpscout_report(wrapped.as_bytes()).unwrap().endpoints.len(), 1);
+
+    let unsupported = report.replace(r#""proto":"masque-h2""#, r#""proto":"awg""#);
+    assert_eq!(
+        parse_warpscout_report(unsupported.as_bytes()).unwrap_err(),
+        SubscriptionError::UnsupportedProtocol
+    );
+}
+
+#[test]
+fn warpscout_json_import_rejects_private_or_unusable_targets() {
+    let report = r#"{
+        "version":1,
+        "proto":"masque",
+        "working":[{
+            "endpoint":"127.0.0.1:2408",
+            "ip":"127.0.0.1",
+            "port":2408,
+            "seen_as":null,
+            "node":null,
+            "node_city":null,
+            "node_country":null,
+            "ping_ms":1.0,
+            "tun_ping_ms":null,
+            "loss_pct":null,
+            "speed_mbps":null,
+            "measured":false,
+            "torn":false
+        }]
+    }"#;
+    assert_eq!(
+        parse_warpscout_report(report.as_bytes()).unwrap_err(),
+        SubscriptionError::Empty
+    );
 }
