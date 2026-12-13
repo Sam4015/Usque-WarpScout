@@ -1079,16 +1079,17 @@ void main() {
         engine,
         section: AppSection.settings,
       );
-      final row = find.byKey(
-        const ValueKey('settings-endpoint-subscriptions'),
-      );
+      final row = find.byKey(const ValueKey('settings-endpoint-subscriptions'));
       expect(row, findsOneWidget);
       await tester.ensureVisible(row);
       await tester.tap(row);
       await tester.pumpAndSettle();
       expect(app.section, AppSection.profiles);
       expect(app.profilesTab, ProfilesTab.subscriptions);
-      expect(find.byKey(const ValueKey('subscription-scan-masque')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('subscription-scan-masque')),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey('subscription-import-warpscout')),
         findsOneWidget,

@@ -119,10 +119,7 @@ class TelegramConnectivityProbe {
 }
 
 class _TelegramDcResult {
-  const _TelegramDcResult({
-    required this.address,
-    required this.latencyMs,
-  });
+  const _TelegramDcResult({required this.address, required this.latencyMs});
 
   final String address;
   final int latencyMs;

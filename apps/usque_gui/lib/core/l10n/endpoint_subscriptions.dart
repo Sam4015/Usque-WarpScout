@@ -17,16 +17,21 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Return this account to your automatic, manual, or built-in preset endpoint settings.',
     'sub_empty': 'No endpoint subscriptions yet',
-    'sub_empty_hint': 'On Android, find MASQUE H3/H2 in Usque; you can also import a WarpScout report or add a public HTTPS endpoint list.',
+    'sub_empty_hint':
+        'On Android, find MASQUE H3/H2 in Usque; you can also import a WarpScout report or add a public HTTPS endpoint list.',
     'sub_import_warpscout': 'Import WarpScout report',
-    'sub_warpscout_source': 'MASQUE scan/import · rescan or import a fresh report to update.',
+    'sub_warpscout_source':
+        'MASQUE scan/import · rescan or import a fresh report to update.',
     'sub_scan_masque': 'Find MASQUE H3/H2',
     'sub_scan_masque_running': 'Scanning H3/H2…',
-    'sub_scan_done': 'MASQUE scan finished. Reachable endpoints are marked with latency.',
+    'sub_scan_done':
+        'MASQUE scan finished. Reachable endpoints are marked with latency.',
     'sub_scan_stopped': 'Scan stopped. Partial results are kept.',
     'sub_telegram_test': 'Check Telegram through this endpoint',
-    'sub_telegram_requires_active': 'Activate this endpoint and connect in VPN mode before checking Telegram.',
-    'sub_telegram_per_app_excluded': 'Telegram checks are unavailable in per-app Include mode because Usque itself is outside the VPN.',
+    'sub_telegram_requires_active':
+        'Activate this endpoint and connect in VPN mode before checking Telegram.',
+    'sub_telegram_per_app_excluded':
+        'Telegram checks are unavailable in per-app Include mode because Usque itself is outside the VPN.',
     'sub_telegram_checking': 'Checking Telegram…',
     'sub_telegram_reachable': 'Telegram available · {ms} ms · {dc}',
     'sub_telegram_unavailable': 'Telegram unavailable through this endpoint',
@@ -127,7 +132,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate': '停用当前订阅',
     'sub_deactivate_hint': '将此账号恢复为原有的自动、手动或内置预设端点设置。',
     'sub_empty': '暂无端点订阅',
-    'sub_empty_hint': '在 Android 上可通过 Usque 查找 MASQUE H3/H2；也可导入 WarpScout 报告或添加公开的 HTTPS 端点列表。',
+    'sub_empty_hint':
+        '在 Android 上可通过 Usque 查找 MASQUE H3/H2；也可导入 WarpScout 报告或添加公开的 HTTPS 端点列表。',
     'sub_import_warpscout': '导入 WarpScout 报告',
     'sub_warpscout_source': 'MASQUE 扫描/导入结果 · 重新扫描或导入新报告以更新。',
     'sub_scan_masque': '查找 MASQUE H3/H2',
@@ -136,7 +142,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_scan_stopped': '扫描已停止，已保留部分结果。',
     'sub_telegram_test': '通过此端点检查 Telegram',
     'sub_telegram_requires_active': '请先激活此端点并在 VPN 模式下连接，再检查 Telegram。',
-    'sub_telegram_per_app_excluded': '单应用代理的“包含”模式下无法检查 Telegram，因为 Usque 应用本身不经过 VPN。',
+    'sub_telegram_per_app_excluded':
+        '单应用代理的“包含”模式下无法检查 Telegram，因为 Usque 应用本身不经过 VPN。',
     'sub_telegram_checking': '正在检查 Telegram…',
     'sub_telegram_reachable': 'Telegram 可用 · {ms} 毫秒 · {dc}',
     'sub_telegram_unavailable': '通过此端点无法连接 Telegram',
@@ -224,7 +231,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate': '停用目前訂閱',
     'sub_deactivate_hint': '將此帳戶恢復為原有的自動、手動或內置預設端點設定。',
     'sub_empty': '暫無端點訂閱',
-    'sub_empty_hint': '在 Android 上可透過 Usque 尋找 MASQUE H3/H2；亦可匯入 WarpScout 報告或新增公開的 HTTPS 端點清單。',
+    'sub_empty_hint':
+        '在 Android 上可透過 Usque 尋找 MASQUE H3/H2；亦可匯入 WarpScout 報告或新增公開的 HTTPS 端點清單。',
     'sub_import_warpscout': '匯入 WarpScout 報告',
     'sub_warpscout_source': 'MASQUE 掃描／匯入結果 · 重新掃描或匯入新報告以更新。',
     'sub_scan_masque': '尋找 MASQUE H3/H2',
@@ -233,7 +241,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_scan_stopped': '掃描已停止，已保留部分結果。',
     'sub_telegram_test': '透過此端點檢查 Telegram',
     'sub_telegram_requires_active': '請先啟用此端點並以 VPN 模式連線，再檢查 Telegram。',
-    'sub_telegram_per_app_excluded': '單一應用程式代理的「包含」模式下無法檢查 Telegram，因為 Usque 本身不會經過 VPN。',
+    'sub_telegram_per_app_excluded':
+        '單一應用程式代理的「包含」模式下無法檢查 Telegram，因為 Usque 本身不會經過 VPN。',
     'sub_telegram_checking': '正在檢查 Telegram…',
     'sub_telegram_reachable': 'Telegram 可用 · {ms} 毫秒 · {dc}',
     'sub_telegram_unavailable': '透過此端點無法連線 Telegram',
@@ -321,7 +330,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate': '停用目前訂閱',
     'sub_deactivate_hint': '將此帳號回復為原有的自動、手動或內建預設端點設定。',
     'sub_empty': '尚無端點訂閱',
-    'sub_empty_hint': '在 Android 上可透過 Usque 尋找 MASQUE H3/H2；也可匯入 WarpScout 報告或新增公開的 HTTPS 端點清單。',
+    'sub_empty_hint':
+        '在 Android 上可透過 Usque 尋找 MASQUE H3/H2；也可匯入 WarpScout 報告或新增公開的 HTTPS 端點清單。',
     'sub_import_warpscout': '匯入 WarpScout 報告',
     'sub_warpscout_source': 'MASQUE 掃描／匯入結果 · 重新掃描或匯入新報告以更新。',
     'sub_scan_masque': '尋找 MASQUE H3/H2',
@@ -330,7 +340,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_scan_stopped': '掃描已停止，已保留部分結果。',
     'sub_telegram_test': '透過此端點檢查 Telegram',
     'sub_telegram_requires_active': '請先啟用此端點並以 VPN 模式連線，再檢查 Telegram。',
-    'sub_telegram_per_app_excluded': '單一應用程式代理的「包含」模式下無法檢查 Telegram，因為 Usque 本身不會經過 VPN。',
+    'sub_telegram_per_app_excluded':
+        '單一應用程式代理的「包含」模式下無法檢查 Telegram，因為 Usque 本身不會經過 VPN。',
     'sub_telegram_checking': '正在檢查 Telegram…',
     'sub_telegram_reachable': 'Telegram 可用 · {ms} 毫秒 · {dc}',
     'sub_telegram_unavailable': '透過此端點無法連線 Telegram',
@@ -419,16 +430,20 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate': 'サブスクリプションの使用を停止',
     'sub_deactivate_hint': 'このアカウントを自動・手動・内蔵プリセット設定に戻します。',
     'sub_empty': 'エンドポイントサブスクリプションはまだありません',
-    'sub_empty_hint': 'Android では Usque で MASQUE H3/H2 を検索できます。WarpScout レポートのインポートや公開 HTTPS エンドポイントリストの追加も可能です。',
+    'sub_empty_hint':
+        'Android では Usque で MASQUE H3/H2 を検索できます。WarpScout レポートのインポートや公開 HTTPS エンドポイントリストの追加も可能です。',
     'sub_import_warpscout': 'WarpScout レポートをインポート',
-    'sub_warpscout_source': 'MASQUE のスキャン／インポート結果 · 再スキャンするか新しいレポートをインポートして更新します。',
+    'sub_warpscout_source':
+        'MASQUE のスキャン／インポート結果 · 再スキャンするか新しいレポートをインポートして更新します。',
     'sub_scan_masque': 'MASQUE H3/H2 を検索',
     'sub_scan_masque_running': 'H3/H2 をスキャン中…',
     'sub_scan_done': 'MASQUE スキャンが完了しました。接続可能なエンドポイントには遅延が表示されます。',
     'sub_scan_stopped': 'スキャンを停止しました。途中までの結果は保持されています。',
     'sub_telegram_test': 'このエンドポイント経由で Telegram を確認',
-    'sub_telegram_requires_active': 'Telegram を確認する前に、このエンドポイントを有効にして VPN モードで接続してください。',
-    'sub_telegram_per_app_excluded': 'アプリごとの VPN 設定が「含める」の場合、Usque 自体は VPN を通らないため Telegram を確認できません。',
+    'sub_telegram_requires_active':
+        'Telegram を確認する前に、このエンドポイントを有効にして VPN モードで接続してください。',
+    'sub_telegram_per_app_excluded':
+        'アプリごとの VPN 設定が「含める」の場合、Usque 自体は VPN を通らないため Telegram を確認できません。',
     'sub_telegram_checking': 'Telegram を確認中…',
     'sub_telegram_reachable': 'Telegram 接続可能 · {ms} ms · {dc}',
     'sub_telegram_unavailable': 'このエンドポイント経由では Telegram に接続できません',
@@ -517,7 +532,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate': '구독 사용 중지',
     'sub_deactivate_hint': '이 계정을 자동, 수동 또는 기본 제공 프리셋 설정으로 되돌립니다.',
     'sub_empty': '아직 엔드포인트 구독이 없습니다',
-    'sub_empty_hint': 'Android에서는 Usque에서 MASQUE H3/H2를 검색할 수 있습니다. WarpScout 보고서를 가져오거나 공개 HTTPS 엔드포인트 목록을 추가할 수도 있습니다.',
+    'sub_empty_hint':
+        'Android에서는 Usque에서 MASQUE H3/H2를 검색할 수 있습니다. WarpScout 보고서를 가져오거나 공개 HTTPS 엔드포인트 목록을 추가할 수도 있습니다.',
     'sub_import_warpscout': 'WarpScout 보고서 가져오기',
     'sub_warpscout_source': 'MASQUE 검색/가져오기 결과 · 다시 검색하거나 새 보고서를 가져와 업데이트하세요.',
     'sub_scan_masque': 'MASQUE H3/H2 찾기',
@@ -525,8 +541,10 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_scan_done': 'MASQUE 검색이 완료되었습니다. 연결 가능한 엔드포인트에 지연 시간이 표시됩니다.',
     'sub_scan_stopped': '검색이 중지되었습니다. 지금까지의 결과는 유지됩니다.',
     'sub_telegram_test': '이 엔드포인트를 통해 Telegram 확인',
-    'sub_telegram_requires_active': 'Telegram을 확인하기 전에 이 엔드포인트를 활성화하고 VPN 모드로 연결하세요.',
-    'sub_telegram_per_app_excluded': '앱별 VPN의 포함 모드에서는 Usque 자체가 VPN을 통과하지 않으므로 Telegram을 확인할 수 없습니다.',
+    'sub_telegram_requires_active':
+        'Telegram을 확인하기 전에 이 엔드포인트를 활성화하고 VPN 모드로 연결하세요.',
+    'sub_telegram_per_app_excluded':
+        '앱별 VPN의 포함 모드에서는 Usque 자체가 VPN을 통과하지 않으므로 Telegram을 확인할 수 없습니다.',
     'sub_telegram_checking': 'Telegram 확인 중…',
     'sub_telegram_reachable': 'Telegram 사용 가능 · {ms} ms · {dc}',
     'sub_telegram_unavailable': '이 엔드포인트를 통한 Telegram 연결 불가',
@@ -606,7 +624,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'es': {
     'sub_tab_label': 'Suscripciones',
     'sub_title': 'Suscripciones de endpoints',
-    'sub_settings_subtitle': 'Busca, prueba y administra servidores de endpoint.',
+    'sub_settings_subtitle':
+        'Busca, prueba y administra servidores de endpoint.',
     'sub_add': 'Añadir suscripción',
     'sub_edit': 'Editar suscripción',
     'sub_delete': 'Eliminar suscripción',
@@ -617,19 +636,26 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Devuelve esta cuenta a la configuración automática, manual o preestablecida.',
     'sub_empty': 'Aún no hay suscripciones',
-    'sub_empty_hint': 'En Android, busca MASQUE H3/H2 en Usque; también puedes importar un informe de WarpScout o añadir una lista pública de endpoints HTTPS.',
+    'sub_empty_hint':
+        'En Android, busca MASQUE H3/H2 en Usque; también puedes importar un informe de WarpScout o añadir una lista pública de endpoints HTTPS.',
     'sub_import_warpscout': 'Importar informe de WarpScout',
-    'sub_warpscout_source': 'Resultado de escaneo/importación MASQUE · vuelve a escanear o importa un informe nuevo para actualizar.',
+    'sub_warpscout_source':
+        'Resultado de escaneo/importación MASQUE · vuelve a escanear o importa un informe nuevo para actualizar.',
     'sub_scan_masque': 'Buscar MASQUE H3/H2',
     'sub_scan_masque_running': 'Escaneando H3/H2…',
-    'sub_scan_done': 'Escaneo MASQUE finalizado. Los endpoints accesibles muestran su latencia.',
-    'sub_scan_stopped': 'Escaneo detenido. Se conservan los resultados parciales.',
+    'sub_scan_done':
+        'Escaneo MASQUE finalizado. Los endpoints accesibles muestran su latencia.',
+    'sub_scan_stopped':
+        'Escaneo detenido. Se conservan los resultados parciales.',
     'sub_telegram_test': 'Comprobar Telegram a través de este endpoint',
-    'sub_telegram_requires_active': 'Activa este endpoint y conecta en modo VPN antes de comprobar Telegram.',
-    'sub_telegram_per_app_excluded': 'La comprobación de Telegram no está disponible en modo Incluir, porque Usque queda fuera de la VPN.',
+    'sub_telegram_requires_active':
+        'Activa este endpoint y conecta en modo VPN antes de comprobar Telegram.',
+    'sub_telegram_per_app_excluded':
+        'La comprobación de Telegram no está disponible en modo Incluir, porque Usque queda fuera de la VPN.',
     'sub_telegram_checking': 'Comprobando Telegram…',
     'sub_telegram_reachable': 'Telegram disponible · {ms} ms · {dc}',
-    'sub_telegram_unavailable': 'Telegram no está disponible a través de este endpoint',
+    'sub_telegram_unavailable':
+        'Telegram no está disponible a través de este endpoint',
     'sub_import_success':
         'Se importaron {count} endpoints MASQUE de WarpScout.',
     'sub_err_unsupported_protocol':
@@ -718,7 +744,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'pt': {
     'sub_tab_label': 'Assinaturas',
     'sub_title': 'Assinaturas de endpoints',
-    'sub_settings_subtitle': 'Descubra, teste e gerencie servidores de endpoint.',
+    'sub_settings_subtitle':
+        'Descubra, teste e gerencie servidores de endpoint.',
     'sub_add': 'Adicionar assinatura',
     'sub_edit': 'Editar assinatura',
     'sub_delete': 'Excluir assinatura',
@@ -729,16 +756,22 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Retorna esta conta para o modo automático, manual ou predefinido.',
     'sub_empty': 'Nenhuma assinatura de endpoints ainda',
-    'sub_empty_hint': 'No Android, encontre MASQUE H3/H2 no Usque; também pode importar um relatório do WarpScout ou adicionar uma lista pública de endpoints HTTPS.',
+    'sub_empty_hint':
+        'No Android, encontre MASQUE H3/H2 no Usque; também pode importar um relatório do WarpScout ou adicionar uma lista pública de endpoints HTTPS.',
     'sub_import_warpscout': 'Importar relatório do WarpScout',
-    'sub_warpscout_source': 'Resultado da verificação/importação MASQUE · execute outra verificação ou importe um novo relatório para atualizar.',
+    'sub_warpscout_source':
+        'Resultado da verificação/importação MASQUE · execute outra verificação ou importe um novo relatório para atualizar.',
     'sub_scan_masque': 'Encontrar MASQUE H3/H2',
     'sub_scan_masque_running': 'Verificando H3/H2…',
-    'sub_scan_done': 'Verificação MASQUE concluída. Os endpoints acessíveis exibem a latência.',
-    'sub_scan_stopped': 'Verificação interrompida. Os resultados parciais foram mantidos.',
+    'sub_scan_done':
+        'Verificação MASQUE concluída. Os endpoints acessíveis exibem a latência.',
+    'sub_scan_stopped':
+        'Verificação interrompida. Os resultados parciais foram mantidos.',
     'sub_telegram_test': 'Verificar o Telegram por este endpoint',
-    'sub_telegram_requires_active': 'Ative este endpoint e conecte no modo VPN antes de verificar o Telegram.',
-    'sub_telegram_per_app_excluded': 'A verificação do Telegram não está disponível no modo Incluir, pois o próprio Usque fica fora da VPN.',
+    'sub_telegram_requires_active':
+        'Ative este endpoint e conecte no modo VPN antes de verificar o Telegram.',
+    'sub_telegram_per_app_excluded':
+        'A verificação do Telegram não está disponível no modo Incluir, pois o próprio Usque fica fora da VPN.',
     'sub_telegram_checking': 'Verificando Telegram…',
     'sub_telegram_reachable': 'Telegram disponível · {ms} ms · {dc}',
     'sub_telegram_unavailable': 'Telegram indisponível por este endpoint',
@@ -828,7 +861,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'fr': {
     'sub_tab_label': 'Abonnements',
     'sub_title': 'Abonnements de points de terminaison',
-    'sub_settings_subtitle': 'Recherchez, testez et gérez les serveurs de point de terminaison.',
+    'sub_settings_subtitle':
+        'Recherchez, testez et gérez les serveurs de point de terminaison.',
     'sub_add': 'Ajouter un abonnement',
     'sub_edit': 'Modifier l’abonnement',
     'sub_delete': 'Supprimer l’abonnement',
@@ -839,19 +873,26 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Rétablit le mode automatique, manuel ou prédéfini sur ce compte.',
     'sub_empty': 'Aucun abonnement pour le moment',
-    'sub_empty_hint': 'Sur Android, recherchez MASQUE H3/H2 dans Usque ; vous pouvez aussi importer un rapport WarpScout ou ajouter une liste publique de points de terminaison HTTPS.',
+    'sub_empty_hint':
+        'Sur Android, recherchez MASQUE H3/H2 dans Usque ; vous pouvez aussi importer un rapport WarpScout ou ajouter une liste publique de points de terminaison HTTPS.',
     'sub_import_warpscout': 'Importer un rapport WarpScout',
-    'sub_warpscout_source': 'Résultat d’analyse/d’importation MASQUE · relancez l’analyse ou importez un nouveau rapport pour actualiser.',
+    'sub_warpscout_source':
+        'Résultat d’analyse/d’importation MASQUE · relancez l’analyse ou importez un nouveau rapport pour actualiser.',
     'sub_scan_masque': 'Rechercher MASQUE H3/H2',
     'sub_scan_masque_running': 'Analyse H3/H2…',
-    'sub_scan_done': 'Analyse MASQUE terminée. La latence des points accessibles est affichée.',
-    'sub_scan_stopped': 'Analyse arrêtée. Les résultats partiels sont conservés.',
+    'sub_scan_done':
+        'Analyse MASQUE terminée. La latence des points accessibles est affichée.',
+    'sub_scan_stopped':
+        'Analyse arrêtée. Les résultats partiels sont conservés.',
     'sub_telegram_test': 'Vérifier Telegram via ce point de terminaison',
-    'sub_telegram_requires_active': 'Activez ce point et connectez-vous en mode VPN avant de vérifier Telegram.',
-    'sub_telegram_per_app_excluded': 'Le test Telegram est indisponible en mode Inclure, car Usque lui-même est exclu du VPN.',
+    'sub_telegram_requires_active':
+        'Activez ce point et connectez-vous en mode VPN avant de vérifier Telegram.',
+    'sub_telegram_per_app_excluded':
+        'Le test Telegram est indisponible en mode Inclure, car Usque lui-même est exclu du VPN.',
     'sub_telegram_checking': 'Vérification de Telegram…',
     'sub_telegram_reachable': 'Telegram disponible · {ms} ms · {dc}',
-    'sub_telegram_unavailable': 'Telegram indisponible via ce point de terminaison',
+    'sub_telegram_unavailable':
+        'Telegram indisponible via ce point de terminaison',
     'sub_import_success':
         '{count} points de terminaison MASQUE importés depuis WarpScout.',
     'sub_err_unsupported_protocol':
@@ -950,16 +991,21 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Zet dit account terug naar automatische, handmatige of ingebouwde preset-instellingen.',
     'sub_empty': 'Nog geen eindpunt-abonnementen',
-    'sub_empty_hint': 'Zoek op Android naar MASQUE H3/H2 in Usque; je kunt ook een WarpScout-rapport importeren of een openbare HTTPS-endpointlijst toevoegen.',
+    'sub_empty_hint':
+        'Zoek op Android naar MASQUE H3/H2 in Usque; je kunt ook een WarpScout-rapport importeren of een openbare HTTPS-endpointlijst toevoegen.',
     'sub_import_warpscout': 'WarpScout-rapport importeren',
-    'sub_warpscout_source': 'MASQUE-scan-/importresultaat · scan opnieuw of importeer een nieuw rapport om bij te werken.',
+    'sub_warpscout_source':
+        'MASQUE-scan-/importresultaat · scan opnieuw of importeer een nieuw rapport om bij te werken.',
     'sub_scan_masque': 'MASQUE H3/H2 zoeken',
     'sub_scan_masque_running': 'H3/H2 scannen…',
-    'sub_scan_done': 'MASQUE-scan voltooid. Bereikbare endpoints tonen hun latentie.',
+    'sub_scan_done':
+        'MASQUE-scan voltooid. Bereikbare endpoints tonen hun latentie.',
     'sub_scan_stopped': 'Scan gestopt. Tussenresultaten zijn bewaard.',
     'sub_telegram_test': 'Telegram via dit endpoint controleren',
-    'sub_telegram_requires_active': 'Activeer dit endpoint en verbind in VPN-modus voordat je Telegram controleert.',
-    'sub_telegram_per_app_excluded': 'Telegram controleren kan niet in de modus Opnemen, omdat Usque zelf buiten de VPN valt.',
+    'sub_telegram_requires_active':
+        'Activeer dit endpoint en verbind in VPN-modus voordat je Telegram controleert.',
+    'sub_telegram_per_app_excluded':
+        'Telegram controleren kan niet in de modus Opnemen, omdat Usque zelf buiten de VPN valt.',
     'sub_telegram_checking': 'Telegram controleren…',
     'sub_telegram_reachable': 'Telegram beschikbaar · {ms} ms · {dc}',
     'sub_telegram_unavailable': 'Telegram is niet bereikbaar via dit endpoint',
@@ -1048,7 +1094,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'tr': {
     'sub_tab_label': 'Abonelikler',
     'sub_title': 'Uç nokta abonelikleri',
-    'sub_settings_subtitle': 'Uç nokta sunucularını bulun, test edin ve yönetin.',
+    'sub_settings_subtitle':
+        'Uç nokta sunucularını bulun, test edin ve yönetin.',
     'sub_add': 'Abonelik ekle',
     'sub_edit': 'Aboneliği düzenle',
     'sub_delete': 'Aboneliği sil',
@@ -1059,16 +1106,21 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Bu hesabı otomatik, elle veya yerleşik ön ayar uç noktalarına döndürür.',
     'sub_empty': 'Henüz uç nokta aboneliği yok',
-    'sub_empty_hint': "Android'de Usque ile MASQUE H3/H2 arayın; ayrıca WarpScout raporu içe aktarabilir veya herkese açık bir HTTPS uç nokta listesi ekleyebilirsiniz.",
+    'sub_empty_hint':
+        "Android'de Usque ile MASQUE H3/H2 arayın; ayrıca WarpScout raporu içe aktarabilir veya herkese açık bir HTTPS uç nokta listesi ekleyebilirsiniz.",
     'sub_import_warpscout': 'WarpScout raporunu içe aktar',
-    'sub_warpscout_source': 'MASQUE tarama/içe aktarma sonucu · güncellemek için yeniden tarayın veya yeni rapor içe aktarın.',
+    'sub_warpscout_source':
+        'MASQUE tarama/içe aktarma sonucu · güncellemek için yeniden tarayın veya yeni rapor içe aktarın.',
     'sub_scan_masque': 'MASQUE H3/H2 bul',
     'sub_scan_masque_running': 'H3/H2 taranıyor…',
-    'sub_scan_done': 'MASQUE taraması tamamlandı. Erişilebilir uç noktaların gecikmesi gösterilir.',
+    'sub_scan_done':
+        'MASQUE taraması tamamlandı. Erişilebilir uç noktaların gecikmesi gösterilir.',
     'sub_scan_stopped': 'Tarama durduruldu. Kısmi sonuçlar korundu.',
     'sub_telegram_test': 'Telegram\'ı bu uç nokta üzerinden denetle',
-    'sub_telegram_requires_active': 'Telegram\'ı denetlemeden önce bu uç noktayı etkinleştirip VPN modunda bağlanın.',
-    'sub_telegram_per_app_excluded': 'Uygulama bazlı VPN dahil etme modunda Telegram denetlenemez; Usque uygulamasının kendisi VPN dışında kalır.',
+    'sub_telegram_requires_active':
+        'Telegram\'ı denetlemeden önce bu uç noktayı etkinleştirip VPN modunda bağlanın.',
+    'sub_telegram_per_app_excluded':
+        'Uygulama bazlı VPN dahil etme modunda Telegram denetlenemez; Usque uygulamasının kendisi VPN dışında kalır.',
     'sub_telegram_checking': 'Telegram denetleniyor…',
     'sub_telegram_reachable': 'Telegram kullanılabilir · {ms} ms · {dc}',
     'sub_telegram_unavailable': 'Telegram bu uç nokta üzerinden kullanılamıyor',
@@ -1158,7 +1210,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'ru': {
     'sub_tab_label': 'Подписки',
     'sub_title': 'Подписки на конечные точки',
-    'sub_settings_subtitle': 'Поиск, проверка и управление серверами конечных точек.',
+    'sub_settings_subtitle':
+        'Поиск, проверка и управление серверами конечных точек.',
     'sub_add': 'Добавить подписку',
     'sub_edit': 'Изменить подписку',
     'sub_delete': 'Удалить подписку',
@@ -1169,16 +1222,22 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Возвращает этот аккаунт к автоматическим, ручным или встроенным параметрам.',
     'sub_empty': 'Пока нет подписок на конечные точки',
-    'sub_empty_hint': 'На Android ищите MASQUE H3/H2 прямо в Usque; также можно импортировать отчёт WarpScout или добавить публичный HTTPS-список узлов.',
+    'sub_empty_hint':
+        'На Android ищите MASQUE H3/H2 прямо в Usque; также можно импортировать отчёт WarpScout или добавить публичный HTTPS-список узлов.',
     'sub_import_warpscout': 'Импортировать отчёт WarpScout',
-    'sub_warpscout_source': 'Результат сканирования/импорта MASQUE · повторите сканирование или импортируйте новый отчёт для обновления.',
+    'sub_warpscout_source':
+        'Результат сканирования/импорта MASQUE · повторите сканирование или импортируйте новый отчёт для обновления.',
     'sub_scan_masque': 'Найти MASQUE H3/H2',
     'sub_scan_masque_running': 'Сканирование H3/H2…',
-    'sub_scan_done': 'Поиск MASQUE завершён. Доступные узлы отмечены задержкой.',
-    'sub_scan_stopped': 'Сканирование остановлено. Частичные результаты сохранены.',
+    'sub_scan_done':
+        'Поиск MASQUE завершён. Доступные узлы отмечены задержкой.',
+    'sub_scan_stopped':
+        'Сканирование остановлено. Частичные результаты сохранены.',
     'sub_telegram_test': 'Проверить Telegram через эту точку',
-    'sub_telegram_requires_active': 'Сначала активируйте эту точку и подключитесь в режиме VPN.',
-    'sub_telegram_per_app_excluded': 'Проверка Telegram недоступна в режиме «Включить приложения»: сам Usque исключён из VPN.',
+    'sub_telegram_requires_active':
+        'Сначала активируйте эту точку и подключитесь в режиме VPN.',
+    'sub_telegram_per_app_excluded':
+        'Проверка Telegram недоступна в режиме «Включить приложения»: сам Usque исключён из VPN.',
     'sub_telegram_checking': 'Проверяем Telegram…',
     'sub_telegram_reachable': 'Telegram доступен · {ms} мс · {dc}',
     'sub_telegram_unavailable': 'Telegram недоступен через эту точку',
@@ -1265,7 +1324,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'fa': {
     'sub_tab_label': 'اشتراک‌ها',
     'sub_title': 'اشتراک‌های نقطه پایانی',
-    'sub_settings_subtitle': 'سرورهای نقطه پایانی را پیدا، آزمایش و مدیریت کنید.',
+    'sub_settings_subtitle':
+        'سرورهای نقطه پایانی را پیدا، آزمایش و مدیریت کنید.',
     'sub_add': 'افزودن اشتراک',
     'sub_edit': 'ویرایش اشتراک',
     'sub_delete': 'حذف اشتراک',
@@ -1276,19 +1336,25 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'این حساب را به تنظیمات خودکار، دستی یا پیش‌تنظیم داخلی برمی‌گرداند.',
     'sub_empty': 'هنوز اشتراک نقطه پایانی وجود ندارد',
-    'sub_empty_hint': 'در Android می‌توانید MASQUE H3/H2 را در Usque پیدا کنید؛ همچنین می‌توانید گزارش WarpScout را وارد یا فهرست عمومی نقاط پایانی HTTPS را اضافه کنید.',
+    'sub_empty_hint':
+        'در Android می‌توانید MASQUE H3/H2 را در Usque پیدا کنید؛ همچنین می‌توانید گزارش WarpScout را وارد یا فهرست عمومی نقاط پایانی HTTPS را اضافه کنید.',
     'sub_import_warpscout': 'وارد کردن گزارش WarpScout',
-    'sub_warpscout_source': 'نتیجه اسکن/درون‌ریزی MASQUE · برای به‌روزرسانی دوباره اسکن کنید یا گزارش تازه‌ای وارد کنید.',
+    'sub_warpscout_source':
+        'نتیجه اسکن/درون‌ریزی MASQUE · برای به‌روزرسانی دوباره اسکن کنید یا گزارش تازه‌ای وارد کنید.',
     'sub_scan_masque': 'یافتن MASQUE H3/H2',
     'sub_scan_masque_running': 'در حال اسکن H3/H2…',
-    'sub_scan_done': 'اسکن MASQUE پایان یافت. تأخیر نقاط پایانی در دسترس نمایش داده می‌شود.',
+    'sub_scan_done':
+        'اسکن MASQUE پایان یافت. تأخیر نقاط پایانی در دسترس نمایش داده می‌شود.',
     'sub_scan_stopped': 'اسکن متوقف شد. نتایج جزئی حفظ شده‌اند.',
     'sub_telegram_test': 'بررسی Telegram از طریق این نقطه پایانی',
-    'sub_telegram_requires_active': 'پیش از بررسی Telegram این نقطه پایانی را فعال کنید و در حالت VPN متصل شوید.',
-    'sub_telegram_per_app_excluded': 'در حالت شامل‌کردن برنامه‌ها، بررسی تلگرام در دسترس نیست؛ خود Usque از VPN خارج است.',
+    'sub_telegram_requires_active':
+        'پیش از بررسی Telegram این نقطه پایانی را فعال کنید و در حالت VPN متصل شوید.',
+    'sub_telegram_per_app_excluded':
+        'در حالت شامل‌کردن برنامه‌ها، بررسی تلگرام در دسترس نیست؛ خود Usque از VPN خارج است.',
     'sub_telegram_checking': 'در حال بررسی Telegram…',
     'sub_telegram_reachable': 'Telegram در دسترس است · {ms} میلی‌ثانیه · {dc}',
-    'sub_telegram_unavailable': 'Telegram از طریق این نقطه پایانی در دسترس نیست',
+    'sub_telegram_unavailable':
+        'Telegram از طریق این نقطه پایانی در دسترس نیست',
     'sub_import_success': '‏{count} نقطه پایانی MASQUE از WarpScout وارد شد.',
     'sub_err_unsupported_protocol':
         'این گزارش اسکن MASQUE نیست. گزارش WarpScout برای MASQUE H3 یا H2 را وارد کنید.',
@@ -1385,16 +1451,21 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'يعيد هذا الحساب إلى إعدادات نقطة النهاية التلقائية أو اليدوية أو المدمجة.',
     'sub_empty': 'لا توجد اشتراكات نقاط نهاية بعد',
-    'sub_empty_hint': 'على Android، ابحث عن MASQUE H3/H2 داخل Usque؛ ويمكنك أيضًا استيراد تقرير WarpScout أو إضافة قائمة عامة لنقاط نهاية HTTPS.',
+    'sub_empty_hint':
+        'على Android، ابحث عن MASQUE H3/H2 داخل Usque؛ ويمكنك أيضًا استيراد تقرير WarpScout أو إضافة قائمة عامة لنقاط نهاية HTTPS.',
     'sub_import_warpscout': 'استيراد تقرير WarpScout',
-    'sub_warpscout_source': 'نتيجة فحص/استيراد MASQUE · أعد الفحص أو استورد تقريرًا جديدًا للتحديث.',
+    'sub_warpscout_source':
+        'نتيجة فحص/استيراد MASQUE · أعد الفحص أو استورد تقريرًا جديدًا للتحديث.',
     'sub_scan_masque': 'العثور على MASQUE H3/H2',
     'sub_scan_masque_running': 'جارٍ فحص H3/H2…',
-    'sub_scan_done': 'اكتمل فحص MASQUE. تظهر أزمنة الاستجابة لنقاط النهاية المتاحة.',
+    'sub_scan_done':
+        'اكتمل فحص MASQUE. تظهر أزمنة الاستجابة لنقاط النهاية المتاحة.',
     'sub_scan_stopped': 'تم إيقاف الفحص. تم الاحتفاظ بالنتائج الجزئية.',
     'sub_telegram_test': 'اختبر Telegram عبر نقطة النهاية هذه',
-    'sub_telegram_requires_active': 'فعّل نقطة النهاية هذه واتصل بوضع VPN قبل اختبار Telegram.',
-    'sub_telegram_per_app_excluded': 'لا يتوفر فحص Telegram في وضع تضمين التطبيقات، لأن تطبيق Usque نفسه خارج نطاق VPN.',
+    'sub_telegram_requires_active':
+        'فعّل نقطة النهاية هذه واتصل بوضع VPN قبل اختبار Telegram.',
+    'sub_telegram_per_app_excluded':
+        'لا يتوفر فحص Telegram في وضع تضمين التطبيقات، لأن تطبيق Usque نفسه خارج نطاق VPN.',
     'sub_telegram_checking': 'جارٍ اختبار Telegram…',
     'sub_telegram_reachable': 'Telegram متاح · {ms} مللي ثانية · {dc}',
     'sub_telegram_unavailable': 'Telegram غير متاح عبر نقطة النهاية هذه',
@@ -1491,19 +1562,25 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Setzt dieses Konto auf automatische, manuelle oder integrierte Voreinstellungen zurück.',
     'sub_empty': 'Noch keine Endpunkt-Abonnements',
-    'sub_empty_hint': 'Unter Android kannst du MASQUE H3/H2 in Usque suchen; außerdem kannst du einen WarpScout-Bericht importieren oder eine öffentliche HTTPS-Endpunktliste hinzufügen.',
+    'sub_empty_hint':
+        'Unter Android kannst du MASQUE H3/H2 in Usque suchen; außerdem kannst du einen WarpScout-Bericht importieren oder eine öffentliche HTTPS-Endpunktliste hinzufügen.',
     'sub_import_warpscout': 'WarpScout-Bericht importieren',
-    'sub_warpscout_source': 'MASQUE-Scan-/Import-Ergebnis · erneut scannen oder einen neuen Bericht importieren.',
+    'sub_warpscout_source':
+        'MASQUE-Scan-/Import-Ergebnis · erneut scannen oder einen neuen Bericht importieren.',
     'sub_scan_masque': 'MASQUE H3/H2 suchen',
     'sub_scan_masque_running': 'H3/H2 wird gescannt…',
-    'sub_scan_done': 'MASQUE-Scan abgeschlossen. Erreichbare Endpunkte zeigen ihre Latenz.',
+    'sub_scan_done':
+        'MASQUE-Scan abgeschlossen. Erreichbare Endpunkte zeigen ihre Latenz.',
     'sub_scan_stopped': 'Scan gestoppt. Teilergebnisse bleiben erhalten.',
     'sub_telegram_test': 'Telegram über diesen Endpunkt prüfen',
-    'sub_telegram_requires_active': 'Aktiviere diesen Endpunkt und verbinde dich im VPN-Modus, bevor du Telegram prüfst.',
-    'sub_telegram_per_app_excluded': 'Die Telegram-Prüfung ist im App-Modus „Einschließen“ nicht verfügbar, da Usque selbst außerhalb des VPN bleibt.',
+    'sub_telegram_requires_active':
+        'Aktiviere diesen Endpunkt und verbinde dich im VPN-Modus, bevor du Telegram prüfst.',
+    'sub_telegram_per_app_excluded':
+        'Die Telegram-Prüfung ist im App-Modus „Einschließen“ nicht verfügbar, da Usque selbst außerhalb des VPN bleibt.',
     'sub_telegram_checking': 'Telegram wird geprüft…',
     'sub_telegram_reachable': 'Telegram verfügbar · {ms} ms · {dc}',
-    'sub_telegram_unavailable': 'Telegram ist über diesen Endpunkt nicht verfügbar',
+    'sub_telegram_unavailable':
+        'Telegram ist über diesen Endpunkt nicht verfügbar',
     'sub_import_success': '{count} MASQUE-Endpunkte aus WarpScout importiert.',
     'sub_err_unsupported_protocol':
         'Dies ist kein MASQUE-Scanbericht. Importiere einen WarpScout-MASQUE-H3- oder H2-Bericht.',
@@ -1601,16 +1678,22 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Mengembalikan akun ini ke pengaturan endpoint otomatis, manual, atau prasetel bawaan.',
     'sub_empty': 'Belum ada langganan endpoint',
-    'sub_empty_hint': 'Di Android, cari MASQUE H3/H2 di Usque; Anda juga dapat mengimpor laporan WarpScout atau menambahkan daftar endpoint HTTPS publik.',
+    'sub_empty_hint':
+        'Di Android, cari MASQUE H3/H2 di Usque; Anda juga dapat mengimpor laporan WarpScout atau menambahkan daftar endpoint HTTPS publik.',
     'sub_import_warpscout': 'Impor laporan WarpScout',
-    'sub_warpscout_source': 'Hasil pemindaian/impor MASQUE · pindai ulang atau impor laporan baru untuk memperbarui.',
+    'sub_warpscout_source':
+        'Hasil pemindaian/impor MASQUE · pindai ulang atau impor laporan baru untuk memperbarui.',
     'sub_scan_masque': 'Cari MASQUE H3/H2',
     'sub_scan_masque_running': 'Memindai H3/H2…',
-    'sub_scan_done': 'Pemindaian MASQUE selesai. Endpoint yang dapat dijangkau menampilkan latensinya.',
-    'sub_scan_stopped': 'Pemindaian dihentikan. Hasil sementara tetap disimpan.',
+    'sub_scan_done':
+        'Pemindaian MASQUE selesai. Endpoint yang dapat dijangkau menampilkan latensinya.',
+    'sub_scan_stopped':
+        'Pemindaian dihentikan. Hasil sementara tetap disimpan.',
     'sub_telegram_test': 'Periksa Telegram melalui endpoint ini',
-    'sub_telegram_requires_active': 'Aktifkan endpoint ini dan sambungkan dalam mode VPN sebelum memeriksa Telegram.',
-    'sub_telegram_per_app_excluded': 'Pemeriksaan Telegram tidak tersedia dalam mode Sertakan aplikasi karena Usque sendiri berada di luar VPN.',
+    'sub_telegram_requires_active':
+        'Aktifkan endpoint ini dan sambungkan dalam mode VPN sebelum memeriksa Telegram.',
+    'sub_telegram_per_app_excluded':
+        'Pemeriksaan Telegram tidak tersedia dalam mode Sertakan aplikasi karena Usque sendiri berada di luar VPN.',
     'sub_telegram_checking': 'Memeriksa Telegram…',
     'sub_telegram_reachable': 'Telegram tersedia · {ms} ms · {dc}',
     'sub_telegram_unavailable': 'Telegram tidak tersedia melalui endpoint ini',
@@ -1711,19 +1794,26 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Riporta questo account alle impostazioni automatiche, manuali o predefinite.',
     'sub_empty': 'Nessun abbonamento ancora presente',
-    'sub_empty_hint': 'Su Android, cerca MASQUE H3/H2 in Usque; puoi anche importare un report WarpScout o aggiungere un elenco pubblico di endpoint HTTPS.',
+    'sub_empty_hint':
+        'Su Android, cerca MASQUE H3/H2 in Usque; puoi anche importare un report WarpScout o aggiungere un elenco pubblico di endpoint HTTPS.',
     'sub_import_warpscout': 'Importa rapporto WarpScout',
-    'sub_warpscout_source': 'Risultato scansione/importazione MASQUE · ripeti la scansione o importa un nuovo report per aggiornare.',
+    'sub_warpscout_source':
+        'Risultato scansione/importazione MASQUE · ripeti la scansione o importa un nuovo report per aggiornare.',
     'sub_scan_masque': 'Trova MASQUE H3/H2',
     'sub_scan_masque_running': 'Scansione H3/H2…',
-    'sub_scan_done': 'Scansione MASQUE completata. Gli endpoint raggiungibili mostrano la latenza.',
-    'sub_scan_stopped': 'Scansione interrotta. I risultati parziali sono stati conservati.',
+    'sub_scan_done':
+        'Scansione MASQUE completata. Gli endpoint raggiungibili mostrano la latenza.',
+    'sub_scan_stopped':
+        'Scansione interrotta. I risultati parziali sono stati conservati.',
     'sub_telegram_test': 'Verifica Telegram tramite questo endpoint',
-    'sub_telegram_requires_active': 'Attiva questo endpoint e connettiti in modalità VPN prima di verificare Telegram.',
-    'sub_telegram_per_app_excluded': 'Il controllo di Telegram non è disponibile nella modalità Includi, perché Usque stesso resta fuori dalla VPN.',
+    'sub_telegram_requires_active':
+        'Attiva questo endpoint e connettiti in modalità VPN prima di verificare Telegram.',
+    'sub_telegram_per_app_excluded':
+        'Il controllo di Telegram non è disponibile nella modalità Includi, perché Usque stesso resta fuori dalla VPN.',
     'sub_telegram_checking': 'Verifica di Telegram…',
     'sub_telegram_reachable': 'Telegram disponibile · {ms} ms · {dc}',
-    'sub_telegram_unavailable': 'Telegram non disponibile tramite questo endpoint',
+    'sub_telegram_unavailable':
+        'Telegram non disponibile tramite questo endpoint',
     'sub_import_success': 'Importati {count} endpoint MASQUE da WarpScout.',
     'sub_err_unsupported_protocol':
         'Questo non è un rapporto di scansione MASQUE. Importa un rapporto WarpScout MASQUE H3 o H2.',
@@ -1809,7 +1899,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'pl': {
     'sub_tab_label': 'Subskrypcje',
     'sub_title': 'Subskrypcje punktów końcowych',
-    'sub_settings_subtitle': 'Wyszukuj, testuj i zarządzaj serwerami punktów końcowych.',
+    'sub_settings_subtitle':
+        'Wyszukuj, testuj i zarządzaj serwerami punktów końcowych.',
     'sub_add': 'Dodaj subskrypcję',
     'sub_edit': 'Edytuj subskrypcję',
     'sub_delete': 'Usuń subskrypcję',
@@ -1820,16 +1911,22 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Przywraca automatyczne, ręczne lub wbudowane ustawienia punktu końcowego.',
     'sub_empty': 'Brak subskrypcji punktów końcowych',
-    'sub_empty_hint': 'Na Androidzie wyszukaj MASQUE H3/H2 w Usque; możesz też zaimportować raport WarpScout lub dodać publiczną listę punktów końcowych HTTPS.',
+    'sub_empty_hint':
+        'Na Androidzie wyszukaj MASQUE H3/H2 w Usque; możesz też zaimportować raport WarpScout lub dodać publiczną listę punktów końcowych HTTPS.',
     'sub_import_warpscout': 'Importuj raport WarpScout',
-    'sub_warpscout_source': 'Wynik skanowania/importu MASQUE · uruchom skanowanie ponownie lub zaimportuj nowy raport.',
+    'sub_warpscout_source':
+        'Wynik skanowania/importu MASQUE · uruchom skanowanie ponownie lub zaimportuj nowy raport.',
     'sub_scan_masque': 'Znajdź MASQUE H3/H2',
     'sub_scan_masque_running': 'Skanowanie H3/H2…',
-    'sub_scan_done': 'Skanowanie MASQUE zakończone. Dostępne punkty końcowe pokazują opóźnienie.',
-    'sub_scan_stopped': 'Skanowanie zatrzymano. Wyniki częściowe zostały zachowane.',
+    'sub_scan_done':
+        'Skanowanie MASQUE zakończone. Dostępne punkty końcowe pokazują opóźnienie.',
+    'sub_scan_stopped':
+        'Skanowanie zatrzymano. Wyniki częściowe zostały zachowane.',
     'sub_telegram_test': 'Sprawdź Telegram przez ten punkt końcowy',
-    'sub_telegram_requires_active': 'Aktywuj ten punkt końcowy i połącz się w trybie VPN przed sprawdzeniem Telegrama.',
-    'sub_telegram_per_app_excluded': 'Test Telegrama jest niedostępny w trybie Uwzględnij, ponieważ sam Usque pozostaje poza VPN.',
+    'sub_telegram_requires_active':
+        'Aktywuj ten punkt końcowy i połącz się w trybie VPN przed sprawdzeniem Telegrama.',
+    'sub_telegram_per_app_excluded':
+        'Test Telegrama jest niedostępny w trybie Uwzględnij, ponieważ sam Usque pozostaje poza VPN.',
     'sub_telegram_checking': 'Sprawdzanie Telegrama…',
     'sub_telegram_reachable': 'Telegram dostępny · {ms} ms · {dc}',
     'sub_telegram_unavailable': 'Telegram niedostępny przez ten punkt końcowy',
@@ -1930,16 +2027,21 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'คืนค่าบัญชีนี้กลับสู่การตั้งค่าอัตโนมัติ กำหนดเอง หรือค่าที่ตั้งไว้ในตัว',
     'sub_empty': 'ยังไม่มีรายการสมัครปลายทาง',
-    'sub_empty_hint': 'บน Android ค้นหา MASQUE H3/H2 ใน Usque ได้ และยังนำเข้ารายงาน WarpScout หรือเพิ่มรายการจุดปลายทาง HTTPS สาธารณะได้ด้วย',
+    'sub_empty_hint':
+        'บน Android ค้นหา MASQUE H3/H2 ใน Usque ได้ และยังนำเข้ารายงาน WarpScout หรือเพิ่มรายการจุดปลายทาง HTTPS สาธารณะได้ด้วย',
     'sub_import_warpscout': 'นำเข้ารายงาน WarpScout',
-    'sub_warpscout_source': 'ผลการสแกน/นำเข้า MASQUE · สแกนอีกครั้งหรือนำเข้ารายงานใหม่เพื่ออัปเดต',
+    'sub_warpscout_source':
+        'ผลการสแกน/นำเข้า MASQUE · สแกนอีกครั้งหรือนำเข้ารายงานใหม่เพื่ออัปเดต',
     'sub_scan_masque': 'ค้นหา MASQUE H3/H2',
     'sub_scan_masque_running': 'กำลังสแกน H3/H2…',
-    'sub_scan_done': 'สแกน MASQUE เสร็จแล้ว จุดปลายทางที่เชื่อมต่อได้จะแสดงค่าความหน่วง',
+    'sub_scan_done':
+        'สแกน MASQUE เสร็จแล้ว จุดปลายทางที่เชื่อมต่อได้จะแสดงค่าความหน่วง',
     'sub_scan_stopped': 'หยุดการสแกนแล้ว โดยเก็บผลลัพธ์บางส่วนไว้',
     'sub_telegram_test': 'ตรวจสอบ Telegram ผ่านจุดปลายทางนี้',
-    'sub_telegram_requires_active': 'เปิดใช้งานจุดปลายทางนี้และเชื่อมต่อในโหมด VPN ก่อนตรวจสอบ Telegram',
-    'sub_telegram_per_app_excluded': 'ไม่สามารถตรวจสอบ Telegram ในโหมดรวมแอปได้ เนื่องจากตัว Usque เองอยู่นอก VPN',
+    'sub_telegram_requires_active':
+        'เปิดใช้งานจุดปลายทางนี้และเชื่อมต่อในโหมด VPN ก่อนตรวจสอบ Telegram',
+    'sub_telegram_per_app_excluded':
+        'ไม่สามารถตรวจสอบ Telegram ในโหมดรวมแอปได้ เนื่องจากตัว Usque เองอยู่นอก VPN',
     'sub_telegram_checking': 'กำลังตรวจสอบ Telegram…',
     'sub_telegram_reachable': 'ใช้ Telegram ได้ · {ms} ms · {dc}',
     'sub_telegram_unavailable': 'ไม่สามารถใช้ Telegram ผ่านจุดปลายทางนี้ได้',
@@ -2027,7 +2129,8 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
   'uk': {
     'sub_tab_label': 'Підписки',
     'sub_title': 'Підписки кінцевих точок',
-    'sub_settings_subtitle': 'Пошук, перевірка й керування серверами кінцевих точок.',
+    'sub_settings_subtitle':
+        'Пошук, перевірка й керування серверами кінцевих точок.',
     'sub_add': 'Додати підписку',
     'sub_edit': 'Редагувати підписку',
     'sub_delete': 'Видалити підписку',
@@ -2038,16 +2141,21 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Повертає цей обліковий запис до автоматичних, ручних або вбудованих налаштувань.',
     'sub_empty': 'Поки що немає підписок',
-    'sub_empty_hint': 'На Android шукайте MASQUE H3/H2 в Usque; також можна імпортувати звіт WarpScout або додати публічний список HTTPS-точок.',
+    'sub_empty_hint':
+        'На Android шукайте MASQUE H3/H2 в Usque; також можна імпортувати звіт WarpScout або додати публічний список HTTPS-точок.',
     'sub_import_warpscout': 'Імпортувати звіт WarpScout',
-    'sub_warpscout_source': 'Результат сканування/імпорту MASQUE · повторіть сканування або імпортуйте новий звіт.',
+    'sub_warpscout_source':
+        'Результат сканування/імпорту MASQUE · повторіть сканування або імпортуйте новий звіт.',
     'sub_scan_masque': 'Знайти MASQUE H3/H2',
     'sub_scan_masque_running': 'Сканування H3/H2…',
-    'sub_scan_done': 'Сканування MASQUE завершено. Для доступних точок показано затримку.',
+    'sub_scan_done':
+        'Сканування MASQUE завершено. Для доступних точок показано затримку.',
     'sub_scan_stopped': 'Сканування зупинено. Часткові результати збережено.',
     'sub_telegram_test': 'Перевірити Telegram через цю точку',
-    'sub_telegram_requires_active': 'Спочатку активуйте цю точку та підключіться в режимі VPN.',
-    'sub_telegram_per_app_excluded': 'Перевірка Telegram недоступна в режимі «Включити програми», оскільки сам Usque не проходить через VPN.',
+    'sub_telegram_requires_active':
+        'Спочатку активуйте цю точку та підключіться в режимі VPN.',
+    'sub_telegram_per_app_excluded':
+        'Перевірка Telegram недоступна в режимі «Включити програми», оскільки сам Usque не проходить через VPN.',
     'sub_telegram_checking': 'Перевіряємо Telegram…',
     'sub_telegram_reachable': 'Telegram доступний · {ms} мс · {dc}',
     'sub_telegram_unavailable': 'Telegram недоступний через цю точку',
@@ -2144,16 +2252,21 @@ const kEndpointSubscriptionCatalogs = <String, Map<String, String>>{
     'sub_deactivate_hint':
         'Đưa tài khoản này về thiết lập tự động, thủ công hoặc cài sẵn tích hợp.',
     'sub_empty': 'Chưa có đăng ký điểm cuối nào',
-    'sub_empty_hint': 'Trên Android, hãy tìm MASQUE H3/H2 trong Usque; bạn cũng có thể nhập báo cáo WarpScout hoặc thêm danh sách điểm cuối HTTPS công khai.',
+    'sub_empty_hint':
+        'Trên Android, hãy tìm MASQUE H3/H2 trong Usque; bạn cũng có thể nhập báo cáo WarpScout hoặc thêm danh sách điểm cuối HTTPS công khai.',
     'sub_import_warpscout': 'Nhập báo cáo WarpScout',
-    'sub_warpscout_source': 'Kết quả quét/nhập MASQUE · quét lại hoặc nhập báo cáo mới để cập nhật.',
+    'sub_warpscout_source':
+        'Kết quả quét/nhập MASQUE · quét lại hoặc nhập báo cáo mới để cập nhật.',
     'sub_scan_masque': 'Tìm MASQUE H3/H2',
     'sub_scan_masque_running': 'Đang quét H3/H2…',
-    'sub_scan_done': 'Đã quét MASQUE xong. Độ trễ của các điểm cuối có thể truy cập sẽ được hiển thị.',
+    'sub_scan_done':
+        'Đã quét MASQUE xong. Độ trễ của các điểm cuối có thể truy cập sẽ được hiển thị.',
     'sub_scan_stopped': 'Đã dừng quét. Các kết quả một phần vẫn được giữ lại.',
     'sub_telegram_test': 'Kiểm tra Telegram qua điểm cuối này',
-    'sub_telegram_requires_active': 'Hãy kích hoạt điểm cuối này và kết nối ở chế độ VPN trước khi kiểm tra Telegram.',
-    'sub_telegram_per_app_excluded': 'Không thể kiểm tra Telegram ở chế độ Bao gồm ứng dụng vì chính Usque nằm ngoài VPN.',
+    'sub_telegram_requires_active':
+        'Hãy kích hoạt điểm cuối này và kết nối ở chế độ VPN trước khi kiểm tra Telegram.',
+    'sub_telegram_per_app_excluded':
+        'Không thể kiểm tra Telegram ở chế độ Bao gồm ứng dụng vì chính Usque nằm ngoài VPN.',
     'sub_telegram_checking': 'Đang kiểm tra Telegram…',
     'sub_telegram_reachable': 'Telegram khả dụng · {ms} ms · {dc}',
     'sub_telegram_unavailable': 'Telegram không khả dụng qua điểm cuối này',

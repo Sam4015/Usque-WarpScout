@@ -11,10 +11,7 @@ class MasqueDiscovery {
   static const List<int> ports = <int>[443, 500, 1701, 4500, 4443, 8443, 8095];
   static const int addressesPerSubnet = 5;
 
-  static String reportJson(
-    MasqueScanProtocol protocol, {
-    Random? random,
-  }) {
+  static String reportJson(MasqueScanProtocol protocol, {Random? random}) {
     final candidates = endpoints(protocol, random: random);
     return jsonEncode(<String, Object>{
       'version': 1,
@@ -59,10 +56,7 @@ class MasqueDiscovery {
 
   static List<String> _sampleH2Addresses(Random random) {
     final addresses = <String>[];
-    for (final prefix in const <String>[
-      '162.159.198',
-      '162.159.199',
-    ]) {
+    for (final prefix in const <String>['162.159.198', '162.159.199']) {
       final octets = <int>{};
       while (octets.length < addressesPerSubnet) {
         octets.add(random.nextInt(256));
@@ -70,10 +64,7 @@ class MasqueDiscovery {
       addresses.addAll(octets.map((octet) => '$prefix.$octet'));
     }
 
-    for (final prefix in const <String>[
-      '2606:4700:103',
-      '2606:4700:104',
-    ]) {
+    for (final prefix in const <String>['2606:4700:103', '2606:4700:104']) {
       for (var index = 0; index < addressesPerSubnet; index++) {
         final suffix = List<String>.generate(
           4,

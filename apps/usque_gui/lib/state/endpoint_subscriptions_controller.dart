@@ -298,9 +298,7 @@ class EndpointSubscriptionsController extends ChangeNotifier {
   /// startProbe calls use Usque's own account identity, physical-network
   /// socket protection, and native TLS/SPKI verification.
   Future<({List<EndpointSubscription> subscriptions, String? errorCode})>
-  prepareMasqueScan({
-    required EndpointSubscriptionTier accountTier,
-  }) async {
+  prepareMasqueScan({required EndpointSubscriptionTier accountTier}) async {
     if (_disposed || !supported) {
       return (
         subscriptions: const <EndpointSubscription>[],
@@ -335,8 +333,8 @@ class EndpointSubscriptionsController extends ChangeNotifier {
     ];
     for (final spec in specs) {
       EndpointSubscription? existing;
-      for (final candidate in catalog?.subscriptions ??
-          const <EndpointSubscription>[]) {
+      for (final candidate
+          in catalog?.subscriptions ?? const <EndpointSubscription>[]) {
         if (candidate.name == spec.name &&
             candidate.accountTier == accountTier &&
             candidate.importedFromWarpScout &&

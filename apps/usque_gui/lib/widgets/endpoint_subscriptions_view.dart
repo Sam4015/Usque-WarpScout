@@ -482,7 +482,9 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
           ..showSnackBar(
             SnackBar(
               content: Text(
-                strings.get(completedAll ? 'sub_scan_done' : 'sub_scan_stopped'),
+                strings.get(
+                  completedAll ? 'sub_scan_done' : 'sub_scan_stopped',
+                ),
               ),
             ),
           );
@@ -560,8 +562,9 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     } on Object {
       if (!mounted) return;
       setState(
-        () => _telegramResults[key] =
-            const TelegramConnectivityResult(reachable: false),
+        () => _telegramResults[key] = const TelegramConnectivityResult(
+          reachable: false,
+        ),
       );
     } finally {
       if (mounted) setState(() => _telegramTesting.remove(key));
@@ -884,8 +887,11 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                   focused.id,
                   retained.id,
                 ),
-                telegramResult: _telegramResults[_telegramKey(focused.id, retained.id)],
-                telegramTesting: _telegramTesting.contains(_telegramKey(focused.id, retained.id)),
+                telegramResult:
+                    _telegramResults[_telegramKey(focused.id, retained.id)],
+                telegramTesting: _telegramTesting.contains(
+                  _telegramKey(focused.id, retained.id),
+                ),
                 connectedTunProbeBlocked: connectedTunProbeBlocked,
               ),
             for (final ep in endpoints)
@@ -898,8 +904,11 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                 canActivate: canActivate,
                 probe: probeResults[ep.id],
                 probingThisEndpoint: subs.isProbingEndpoint(focused.id, ep.id),
-                telegramResult: _telegramResults[_telegramKey(focused.id, ep.id)],
-                telegramTesting: _telegramTesting.contains(_telegramKey(focused.id, ep.id)),
+                telegramResult:
+                    _telegramResults[_telegramKey(focused.id, ep.id)],
+                telegramTesting: _telegramTesting.contains(
+                  _telegramKey(focused.id, ep.id),
+                ),
                 connectedTunProbeBlocked: connectedTunProbeBlocked,
               ),
             if (isFocusedActive)
@@ -1382,8 +1391,7 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
     // In INCLUDE mode Android deliberately excludes Usque itself from the
     // VPN. A Dart Socket would then bypass the tunnel and report the wrong
     // endpoint, so do not offer a misleading Telegram result.
-    final telegramExcludedByPerApp =
-        app.perAppProxy.mode == PerAppMode.include;
+    final telegramExcludedByPerApp = app.perAppProxy.mode == PerAppMode.include;
     final canTestTelegram =
         isActive &&
         app.activeProfile.endpointSubscriptionId == sub.id &&

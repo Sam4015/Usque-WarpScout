@@ -34,9 +34,7 @@ class EndpointSubscriptionHomeLink extends StatelessWidget {
       final strings = controller.strings;
       final theme = Theme.of(context);
       final muted = theme.colorScheme.onSurfaceVariant;
-      final sub = activeSubId == null
-          ? null
-          : subs.catalog?.byId(activeSubId);
+      final sub = activeSubId == null ? null : subs.catalog?.byId(activeSubId);
       final active = sub?.activeEndpoint;
       final subName = sub?.name ?? strings.get('endpoint_subscription_mode');
       final defaultPort = controller.activeProfile.endpointPort;
