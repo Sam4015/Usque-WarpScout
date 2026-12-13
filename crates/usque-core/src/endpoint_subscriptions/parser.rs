@@ -470,6 +470,14 @@ pub fn parse_warpscout_report(body: &[u8]) -> Result<ParsedSubscription, Subscri
             note_parts.push(format!("{loss:.1}% loss"));
         }
 
+        if let Some(available) = item.get("telegram").and_then(Value::as_bool) {
+            note_parts.push(if available {
+                "Telegram OK".to_owned()
+            } else {
+                "Telegram unavailable".to_owned()
+            });
+        }
+
         endpoints.push(SubscriptionEndpoint {
             id,
             host,

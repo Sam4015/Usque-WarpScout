@@ -331,6 +331,7 @@ fn warpscout_json_import_keeps_working_masque_endpoints_and_quality_notes() {
                 "node_country":"FI",
                 "ping_ms":11.4,
                 "tun_ping_ms":8.9,
+                "telegram":true,
                 "loss_pct":0.0,
                 "speed_mbps":100.5,
                 "measured":true,
@@ -366,6 +367,7 @@ fn warpscout_json_import_keeps_working_masque_endpoints_and_quality_notes() {
     assert!(parsed.endpoints[0].note.contains("Helsinki"));
     assert!(parsed.endpoints[0].note.contains("9 ms"));
     assert!(parsed.endpoints[0].note.contains("100.5 Mbps"));
+    assert!(parsed.endpoints[0].note.contains("Telegram OK"));
     assert_eq!(
         parsed.endpoints[1].host,
         SubscriptionEndpointHost::Ipv6("2606:4700:103::2".parse().unwrap())
