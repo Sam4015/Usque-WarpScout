@@ -16,7 +16,7 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use crate::storage::{ConfigStore, StoreError};
-use crate::{AppConfig, EndpointPresetTier};
+use crate::{AppConfig, EndpointPresetTier, TransportPolicy};
 
 pub mod fetch;
 pub mod parser;
@@ -42,7 +42,8 @@ pub const MAX_SUBSCRIPTION_COMMAND_BYTES: usize = 256 * 1024;
 pub const MAX_SUBSCRIPTION_PROBE_TARGETS: usize = 512;
 pub const SUBSCRIPTION_AUTO_REFRESH_RETRY_MS: u64 = 60 * 60 * 1000;
 /// Reserved marker URL for a local WarpScout import; it is never fetched.
-pub const WARPSCOUT_IMPORTED_URL: &str = "https://warpscout-import.invalid/";
+pub const WARPSCOUT_IMPORTED_URL_H3: &str = "https://warpscout-import.invalid/masque-h3";
+pub const WARPSCOUT_IMPORTED_URL_H2: &str = "https://warpscout-import.invalid/masque-h2";
 
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -204,7 +205,15 @@ pub struct EndpointSubscription {
 
 impl EndpointSubscription {
     pub fn is_warpscout_imported(&self) -> bool {
-        self.url == WARPSCOUT_IMPORTED_URL
+        matches!(self.url.as_str(), WARPSCOUT_IMPORTED_URL_H3 | WARPSCOUT_IMPORTED_URL_H2)
+    }
+
+    pub fn warpscout_transport(&self) -> Option<TransportPolicy> {
+        match self.url.as_str() {
+            WARPSCOUT_IMPORTED_URL_H3 => Some(TransportPolicy::Http3),
+            WARPSCOUT_IMPORTED_URL_H2 => Some(TransportPolicy::Http2),
+            _ => None,
+        }
     }
 
     pub fn refresh_due_at(&self, now_ms: u64) -> bool {
