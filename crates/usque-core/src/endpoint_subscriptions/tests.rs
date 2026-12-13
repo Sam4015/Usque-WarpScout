@@ -424,3 +424,33 @@ fn warpscout_json_import_rejects_private_or_unusable_targets() {
         SubscriptionError::Empty
     );
 }
+
+
+#[test]
+fn warpscout_import_is_a_local_snapshot_with_a_fixed_transport() {
+    let parsed = parse_subscription_body(b"162.159.193.10:2408@HEL").unwrap();
+    let endpoint = parsed.endpoints[0].clone();
+    let subscription = EndpointSubscription {
+        id: Uuid::new_v4(),
+        revision: Uuid::new_v4(),
+        name: "WarpScout".into(),
+        url: WARPSCOUT_IMPORTED_URL_H2.into(),
+        account_tier: EndpointPresetTier::Free,
+        auto_refresh: SubscriptionRefreshInterval::Off,
+        last_refreshed_at_unix_ms: Some(1_000),
+        next_refresh_at_unix_ms: None,
+        last_refresh_error: None,
+        skipped_line_count: 0,
+        endpoints: vec![endpoint.clone()],
+        selected_endpoint_id: Some(endpoint.id.clone()),
+        retained_missing_endpoint: None,
+    };
+
+    assert!(subscription.is_warpscout_imported());
+    assert_eq!(
+        subscription.warpscout_transport(),
+        Some(TransportPolicy::Http2)
+    );
+    assert!(!subscription.refresh_due_at(u64::MAX));
+    assert!(subscription.validate().is_ok());
+}
