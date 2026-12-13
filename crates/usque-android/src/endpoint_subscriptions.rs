@@ -1329,7 +1329,9 @@ pub(crate) fn command(
             if subscription.account_tier != tier {
                 return Err(SubscriptionError::TierMismatch.code().to_owned());
             }
-            let transport = subscription.warpscout_transport().unwrap_or(profile.transport);
+            let transport = subscription
+                .warpscout_transport()
+                .unwrap_or(profile.transport);
             let warp_identity = context
                 .warp_identity
                 .ok_or_else(|| "WARP_IDENTITY_REQUIRED".to_owned())?;
