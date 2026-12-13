@@ -16,9 +16,9 @@ use usque_core::endpoint_subscriptions::{
     EndpointSubscription, EndpointSubscriptionCatalogFile, EndpointSubscriptionCommand,
     EndpointSubscriptionStore, MAX_ENDPOINT_SUBSCRIPTIONS, MAX_SUBSCRIPTION_BODY_BYTES,
     MAX_SUBSCRIPTION_PROBE_TARGETS, ParsedSubscription, SubscriptionEndpoint, SubscriptionError,
-    catalog_revision, fetch_subscription_direct, parse_subscription_body, parse_warpscout_report,
-    sha256_hex, validate_subscription_name, validate_subscription_url,
-    WARPSCOUT_IMPORTED_URL_H2, WARPSCOUT_IMPORTED_URL_H3,
+    WARPSCOUT_IMPORTED_URL_H2, WARPSCOUT_IMPORTED_URL_H3, catalog_revision,
+    fetch_subscription_direct, parse_subscription_body, parse_warpscout_report, sha256_hex,
+    validate_subscription_name, validate_subscription_url,
 };
 use usque_core::network_settings::{ApplyStatus, NetworkSettingsPatch, merge_patch};
 use usque_core::{
@@ -791,8 +791,8 @@ pub(crate) fn command(
             report_json,
         } => {
             let epoch = store_epoch();
-            let name = validate_subscription_name(&name)
-                .map_err(|error| error.code().to_owned())?;
+            let name =
+                validate_subscription_name(&name).map_err(|error| error.code().to_owned())?;
             let parsed = parse_warpscout_report(report_json.as_bytes())
                 .map_err(|error| error.code().to_owned())?;
             let root: Value = serde_json::from_str(&report_json)
@@ -843,16 +843,12 @@ pub(crate) fn command(
                 name,
                 url: imported_url.to_owned(),
                 account_tier,
-                auto_refresh:
-                    usque_core::endpoint_subscriptions::SubscriptionRefreshInterval::Off,
+                auto_refresh: usque_core::endpoint_subscriptions::SubscriptionRefreshInterval::Off,
                 last_refreshed_at_unix_ms: Some(now_ms),
                 next_refresh_at_unix_ms: None,
                 last_refresh_error: None,
                 skipped_line_count: parsed.skipped_line_count,
-                selected_endpoint_id: parsed
-                    .endpoints
-                    .first()
-                    .map(|endpoint| endpoint.id.clone()),
+                selected_endpoint_id: parsed.endpoints.first().map(|endpoint| endpoint.id.clone()),
                 endpoints: parsed.endpoints,
                 retained_missing_endpoint: None,
             };
