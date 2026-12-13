@@ -543,11 +543,29 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton.icon(
-              key: const ValueKey('subscription-add'),
-              onPressed: subs.busy ? null : widget.onAddSubscription,
-              icon: const Icon(LucideIcons.plus),
-              label: Text(strings.get('sub_add')),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                FilledButton.icon(
+                  key: const ValueKey('subscription-add'),
+                  onPressed: subs.busy ? null : widget.onAddSubscription,
+                  icon: const Icon(LucideIcons.plus),
+                  label: Text(strings.get('sub_add')),
+                ),
+                if (Theme.of(context).platform == TargetPlatform.android)
+                  OutlinedButton.icon(
+                    key: const ValueKey('subscription-import-warpscout'),
+                    onPressed: subs.busy
+                        ? null
+                        : () => _importWarpScoutReport(
+                            app.activeAccountSubscriptionTier,
+                          ),
+                    icon: const Icon(LucideIcons.fileJson, size: 18),
+                    label: Text(strings.get('sub_import_warpscout')),
+                  ),
+              ],
             ),
           ],
         ),
@@ -637,6 +655,20 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
         ],
         const SizedBox(height: 16),
         _buildToolbar(context, focused),
+        if (Theme.of(context).platform == TargetPlatform.android) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: OutlinedButton.icon(
+              key: const ValueKey('subscription-import-warpscout'),
+              onPressed: subs.busy
+                  ? null
+                  : () => _importWarpScoutReport(activeTier),
+              icon: const Icon(LucideIcons.fileJson, size: 18),
+              label: Text(strings.get('sub_import_warpscout')),
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         ContentList(
           children: [
