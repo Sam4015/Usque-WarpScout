@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../models/app_models.dart';
 import '../models/endpoint_subscriptions.dart';
 import '../services/engine_client.dart';
+import '../services/masque_discovery.dart';
 
 /// Coordinates endpoint subscription CRUD, activation, and live MASQUE
 /// probing without storing endpoint inventories, URLs, or notes in logs.
@@ -291,6 +292,89 @@ class EndpointSubscriptionsController extends ChangeNotifier {
         _endMutation(gen);
       }
     });
+  }
+
+  /// Creates the built-in H3 and H2 candidate lists. The subsequent
+  /// startProbe calls use Usque's own account identity, physical-network
+  /// socket protection, and native TLS/SPKI verification.
+  Future<({List<EndpointSubscription> subscriptions, String? errorCode})>
+  prepareMasqueScan({
+    required EndpointSubscriptionTier accountTier,
+  }) async {
+    if (_disposed || !supported) {
+      return (
+        subscriptions: const <EndpointSubscription>[],
+        errorCode: 'SUBSCRIPTION_UNAVAILABLE',
+      );
+    }
+    if (busy || probeRunning) {
+      return (
+        subscriptions: const <EndpointSubscription>[],
+        errorCode: 'SUBSCRIPTION_BUSY',
+      );
+    }
+    final generation = _generation;
+    if (catalog == null) await refresh(force: true);
+    if (_disposed || generation != _generation || !supported) {
+      return (
+        subscriptions: const <EndpointSubscription>[],
+        errorCode: 'SUBSCRIPTION_CANCELLED',
+      );
+    }
+    if (catalog == null) {
+      return (
+        subscriptions: const <EndpointSubscription>[],
+        errorCode: errorCode ?? 'SUBSCRIPTION_STORAGE_UNAVAILABLE',
+      );
+    }
+
+    final prepared = <EndpointSubscription>[];
+    const specs = <({MasqueScanProtocol protocol, String name})>[
+      (protocol: MasqueScanProtocol.h3, name: 'Usque MASQUE H3'),
+      (protocol: MasqueScanProtocol.h2, name: 'Usque MASQUE H2'),
+    ];
+    for (final spec in specs) {
+      EndpointSubscription? existing;
+      for (final candidate in catalog?.subscriptions ??
+          const <EndpointSubscription>[]) {
+        if (candidate.name == spec.name &&
+            candidate.accountTier == accountTier &&
+            candidate.importedFromWarpScout &&
+            candidate.warpScoutUsesHttp2 ==
+                (spec.protocol == MasqueScanProtocol.h2)) {
+          existing = candidate;
+          break;
+        }
+      }
+      if (existing != null) {
+        prepared.add(existing);
+        continue;
+      }
+
+      final imported = await importWarpScoutReport(
+        name: spec.name,
+        reportJson: MasqueDiscovery.reportJson(spec.protocol),
+        accountTier: accountTier,
+      );
+      if (imported.subscription case final subscription?) {
+        prepared.add(subscription);
+      } else {
+        return (
+          subscriptions: List<EndpointSubscription>.unmodifiable(prepared),
+          errorCode: imported.errorCode ?? 'SUBSCRIPTION_INVALID_BODY',
+        );
+      }
+      if (_disposed || generation != _generation) {
+        return (
+          subscriptions: List<EndpointSubscription>.unmodifiable(prepared),
+          errorCode: 'SUBSCRIPTION_CANCELLED',
+        );
+      }
+    }
+    return (
+      subscriptions: List<EndpointSubscription>.unmodifiable(prepared),
+      errorCode: null,
+    );
   }
 
   Future<({EndpointSubscription? subscription, String? errorCode})>
