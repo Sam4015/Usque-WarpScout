@@ -566,6 +566,7 @@ class _ShellScreenState extends State<ShellScreen> {
                     bool recentsSettingsError,
                     bool tunnelOutputSupported,
                     bool networkQualitySupported,
+                    bool endpointSubscriptionsSupported,
                     bool updateChecksEnabled,
                     UpdateCheckResult? updateResult,
                     UpdateOperationPhase updatePhase,
@@ -596,6 +597,8 @@ class _ShellScreenState extends State<ShellScreen> {
                     tunnelOutputSupported: controller.tunnelOutputSupported,
                     networkQualitySupported:
                         controller.engineCapabilities?.networkQuality ?? false,
+                    endpointSubscriptionsSupported:
+                        controller.endpointSubscriptions.supported,
                     updateChecksEnabled: controller.updateChecksEnabled,
                     updateResult: controller.updateResult,
                     updatePhase: controller.updatePhase,
