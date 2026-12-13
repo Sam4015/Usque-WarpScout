@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../models/app_models.dart';
-import '../models/endpoint_subscriptions.dart';
 import '../models/diagnostics_models.dart';
+import '../models/endpoint_subscriptions.dart';
 import '../services/engine_client.dart';
 
 /// In-memory UI scenarios. This client has no native transport or I/O backend.
