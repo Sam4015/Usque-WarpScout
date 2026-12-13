@@ -1379,6 +1379,14 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
         : ValueKey('sub-endpoint-${ep.id}');
 
     final showProbeStatus = probe != null || probingThisEndpoint;
+    final canTestTelegram =
+        isActive &&
+        app.activeProfile.endpointSubscriptionId == sub.id &&
+        sub.activeEndpoint?.endpoint.id == ep.id &&
+        app.snapshot.isConnected &&
+        app.activeProfile.mode == OperatingMode.vpn &&
+        !app.busy &&
+        !telegramTesting;
     // The activation row and its probe/pin buttons are siblings: TalkBack and
     // D-pad focus reach each control separately instead of a button nested in
     // a tappable row. Probe status wraps with the address line, so 200% text
@@ -1484,16 +1492,12 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
             Theme.of(context).platform == TargetPlatform.android)
           IconButton(
             key: ValueKey('sub-endpoint-telegram-${ep.id}'),
-            tooltip: strings.get('sub_telegram_requires_active'),
-            onPressed: isActive &&
-                    app.activeProfile.endpointSubscriptionId == sub.id &&
-                    sub.activeEndpoint?.endpoint.id == ep.id &&
-                    app.snapshot.isConnected &&
-                    app.activeProfile.mode == OperatingMode.vpn &&
-                    !app.busy &&
-                    !telegramTesting
-                ? () => _testTelegram(sub, ep)
-                : null,
+            tooltip: strings.get(
+              canTestTelegram
+                  ? 'sub_telegram_test'
+                  : 'sub_telegram_requires_active',
+            ),
+            onPressed: canTestTelegram ? () => _testTelegram(sub, ep) : null,
             icon: telegramTesting
                 ? const SizedBox(
                     width: 17,
