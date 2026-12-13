@@ -884,7 +884,10 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                 HintText(
                   _relativeUpdated(strings, focused.lastRefreshedAtUnixMs),
                 ),
-                HintText(_refreshLabel(strings, focused.autoRefresh)),
+                if (focused.importedFromWarpScout)
+                  HintText(strings.get('sub_warpscout_source'))
+                else
+                  HintText(_refreshLabel(strings, focused.autoRefresh)),
                 if (focused.skippedLineCount > 0)
                   HintText(
                     strings
@@ -907,14 +910,14 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            if (refreshing)
+            if (!focused.importedFromWarpScout && refreshing)
               OutlinedButton.icon(
                 key: const ValueKey('subscription-refresh-cancel'),
                 onPressed: () => subs.cancelRefresh(focused.id),
                 icon: const Icon(LucideIcons.x, size: 16),
                 label: Text(strings.get('sub_cancel_refresh')),
               )
-            else
+            else if (!focused.importedFromWarpScout)
               OutlinedButton.icon(
                 key: const ValueKey('subscription-refresh'),
                 onPressed: subs.busy ? null : () => _refreshOne(focused),
@@ -978,7 +981,8 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                 }
               },
               itemBuilder: (_) => [
-                PopupMenuItem(
+                if (!focused.importedFromWarpScout)
+                  PopupMenuItem(
                   key: const ValueKey('subscription-edit'),
                   value: 'edit',
                   child: Row(
@@ -989,7 +993,8 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                     ],
                   ),
                 ),
-                PopupMenuItem(
+                if (!focused.importedFromWarpScout)
+                  PopupMenuItem(
                   value: 'copy',
                   child: Row(
                     children: [
