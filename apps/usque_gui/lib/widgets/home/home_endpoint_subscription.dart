@@ -12,8 +12,8 @@ import '../common.dart';
 import '../tv_text_input.dart';
 import '../usque_dialog.dart';
 
-/// Compact Home row shown only when the active account uses an endpoint
-/// subscription, enabling single-click switching within that subscription.
+/// Home shortcut to endpoint management, with quick switching when the
+/// active account is already bound to a subscription.
 class EndpointSubscriptionHomeLink extends StatelessWidget {
   const EndpointSubscriptionHomeLink({
     required this.controller,
@@ -30,20 +30,22 @@ class EndpointSubscriptionHomeLink extends StatelessWidget {
     builder: (context, _) {
       final subs = controller.endpointSubscriptions;
       final activeSubId = controller.activeProfile.endpointSubscriptionId;
-      if (!subs.supported || activeSubId == null) {
-        return const SizedBox.shrink();
-      }
+      if (!subs.supported) return const SizedBox.shrink();
       final strings = controller.strings;
       final theme = Theme.of(context);
       final muted = theme.colorScheme.onSurfaceVariant;
-      final sub = subs.catalog?.byId(activeSubId);
+      final sub = activeSubId == null
+          ? null
+          : subs.catalog?.byId(activeSubId);
       final active = sub?.activeEndpoint;
       final subName = sub?.name ?? strings.get('endpoint_subscription_mode');
       final defaultPort = controller.activeProfile.endpointPort;
       final epLabel = active == null
           ? strings.get('sub_active')
           : active.endpoint.primaryLabel(defaultPort);
-      final valueText = '$subName · $epLabel';
+      final valueText = sub == null
+          ? strings.get('sub_manage')
+          : '$subName · $epLabel';
       final removedUpstream = active?.removedUpstream == true;
       final busy = controller.busy || subs.busy;
       final onTap = busy
