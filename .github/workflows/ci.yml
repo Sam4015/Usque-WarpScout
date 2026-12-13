@@ -349,8 +349,16 @@ jobs:
         run: flutter --suppress-analytics pub get --enforce-lockfile
 
       - name: Format
+        id: dart-format
         working-directory: apps/usque_gui
         run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Show Dart formatter patch for the imported UI files
+        if: ${{ steps.dart-format.outcome == 'failure' }}
+        working-directory: apps/usque_gui
+        run: |
+          dart format lib/core/l10n/endpoint_subscriptions.dart lib/services/engine_client.dart lib/widgets/endpoint_subscriptions_view.dart
+          git diff --no-ext-diff --unified=3 -- lib/core/l10n/endpoint_subscriptions.dart lib/services/engine_client.dart lib/widgets/endpoint_subscriptions_view.dart
 
       - name: Analyze
         working-directory: apps/usque_gui
