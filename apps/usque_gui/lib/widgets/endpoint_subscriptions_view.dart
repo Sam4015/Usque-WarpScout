@@ -1184,7 +1184,10 @@ class _EndpointSubscriptionsViewState extends State<EndpointSubscriptionsView> {
                   children: [
                     Text(
                       sub.importedFromWarpScout && ep.note.isNotEmpty
-                          ? warpScoutNoteLabel(ep.note)
+                          ? warpScoutNoteLabel(
+                              ep.note,
+                              russian: strings.languageCode == 'ru',
+                            )
                           : ep.primaryLabel(defaultPort),
                       textDirection: ep.note.isEmpty ? TextDirection.ltr : null,
                       style: theme.textTheme.titleMedium,

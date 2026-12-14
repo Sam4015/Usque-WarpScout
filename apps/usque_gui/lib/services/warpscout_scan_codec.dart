@@ -53,9 +53,35 @@ String _flag(String country) => String.fromCharCodes(
 
 // Usque stores imported subscription metadata as a text note. The COLO
 // country is the ISO suffix of the location, not the separate Exit region.
-String warpScoutNoteLabel(String note) {
+String warpScoutNoteLabel(String note, {bool russian = false}) {
+  // Older saved notes do not distinguish zero replies from a partial result.
+  note = note
+      .replaceFirst(
+        RegExp(r'Telegram unavailable$'),
+        russian ? 'Telegram не подтверждён' : 'Telegram unconfirmed',
+      )
+      .replaceFirst(
+        RegExp(r'Telegram OK$'),
+        russian ? 'Telegram ответил' : 'Telegram responded',
+      );
   final location = RegExp(r'(?:^| · |, )([A-Z]{2})(?= · |$)').firstMatch(note);
   return location == null ? note : '${_flag(location[1]!)} $note';
+}
+
+// WarpScout's aggregate flag is true only when ALL five DCs respond.
+// A false flag on its own does not tell us how many replied.
+const telegramDcTotal = 5;
+
+int? _telegramCount(Map<dynamic, dynamic> item) {
+  final count = item['telegramDcCount'];
+  if (count is int && count >= 0 && count <= telegramDcTotal) return count;
+  final replies = item['telegramDcReplies'];
+  if (replies is List &&
+      replies.length == telegramDcTotal &&
+      replies.every((value) => value is bool)) {
+    return replies.where((reply) => reply == true).length;
+  }
+  return item['telegram'] == true ? telegramDcTotal : null;
 }
 
 enum WarpScoutSort { latency, telegram }
@@ -78,6 +104,7 @@ class WarpScoutEndpoint {
       [city, country].where((s) => s.isNotEmpty).join(', '),
     ].where((s) => s.isNotEmpty).join(' · '),
   ].where((s) => s.isNotEmpty).join(' ');
+  int? get telegramDcCount => _row['telegram_dc_count'] as int?;
   bool? get telegram => _row['telegram'] as bool?;
   num? get latency => (_row['tun_ping_ms'] ?? _row['ping_ms']) as num?;
 
@@ -87,8 +114,8 @@ class WarpScoutEndpoint {
     WarpScoutSort sort,
   ) {
     if (sort == WarpScoutSort.telegram) {
-      final comparison = (a.telegram == true ? 0 : 1).compareTo(
-        b.telegram == true ? 0 : 1,
+      final comparison = (b.telegramDcCount ?? -1).compareTo(
+        a.telegramDcCount ?? -1,
       );
       if (comparison != 0) return comparison;
     }
@@ -232,8 +259,13 @@ WarpScoutReport warpScoutCompletedReport(
         row[entry.value] = value;
       }
     }
-    if (item['telegram'] case final bool available) {
-      row['telegram'] = available;
+    final count = _telegramCount(item);
+    if (count != null) {
+      row['telegram_dc_count'] = count;
+      // Usque stores a single response indicator in the local subscription note.
+      row['telegram'] = count > 0;
+    } else if (item['telegram'] == false) {
+      row['telegram'] = false;
     }
     working.add(WarpScoutEndpoint._(row));
   }

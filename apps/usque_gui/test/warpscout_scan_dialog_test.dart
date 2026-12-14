@@ -62,7 +62,8 @@ void main() {
                   'country': 'RU',
                   'nodeLocation': 'Moscow, RU',
                   'tunnelPingMs': 10 * i,
-                  'telegram': i == 2,
+                  'telegram': false,
+                  'telegramDcCount': i == 2 ? 4 : 0,
                 },
             ],
           },
@@ -122,6 +123,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 450));
     await tester.pumpAndSettle();
     expect(find.textContaining('10.0 ms'), findsOneWidget);
+    expect(find.textContaining('Telegram 0/5 · No reply'), findsOneWidget);
+    expect(find.textContaining('Telegram 4/5'), findsOneWidget);
+    expect(find.textContaining('Telegram unavailable'), findsNothing);
     await tester.tap(find.text('Telegram first'));
     await tester.pumpAndSettle();
     expect(
@@ -135,6 +139,21 @@ void main() {
     expect(selection?.address, '[2606:4700:103::2]:443');
     expect(jsonDecode(selection!.json)['proto'], 'masque-h2');
   });
+
+  testWidgets(
+    'Russian Telegram results distinguish no response from partial success',
+    (tester) async {
+      await open(tester, russian: true);
+      await tester.tap(find.text('H2'));
+      await tester.pumpAndSettle();
+      complete = true;
+      await tester.tap(find.text('Начать'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Telegram 0/5 · Нет ответа'), findsOneWidget);
+      expect(find.textContaining('Telegram 4/5'), findsOneWidget);
+      expect(find.textContaining('Telegram недоступен'), findsNothing);
+    },
+  );
 
   testWidgets('Russian stop cancels, retains no results and allows retry', (
     tester,

@@ -22,6 +22,95 @@ void main() {
     'payload': {'protocol': protocol, 'results': results},
   });
 
+  test(
+    'Telegram counts partial replies, ranks DCs, and imports usable routes',
+    () {
+      final results = [
+        {'telegram': false, 'telegramDcCount': 0},
+        {
+          'telegram': false,
+          'telegramDcCount': 4,
+          'telegramDcReplies': [true, true, true, false, true],
+        },
+        {
+          'telegram': false,
+          'telegramDcReplies': [false, false, true, false, false],
+        },
+        {'telegram': true},
+        {'telegram': false},
+        {
+          'telegramDcCount': 6,
+          'telegramDcReplies': [true, 0, true, true, true],
+        },
+        <String, Object>{},
+      ];
+      final report = warpScoutCompletedReport(
+        completed('masque', [
+          for (final (i, item) in results.indexed)
+            {
+              'endpoint': '192.0.2.1:${i + 1}',
+              'working': true,
+              'durable': true,
+              'tunnelPingMs': i + 1,
+              ...item,
+            },
+        ]),
+        WarpScoutProtocol.h3,
+      );
+      expect(report.endpoints.map((ep) => ep.telegramDcCount), [
+        0,
+        4,
+        1,
+        5,
+        null,
+        null,
+        null,
+      ]);
+      expect(report.endpoints.map((ep) => ep.telegram), [
+        false,
+        true,
+        true,
+        true,
+        false,
+        null,
+        null,
+      ]);
+      report.endpoints.sort(
+        (a, b) => WarpScoutEndpoint.compare(a, b, WarpScoutSort.telegram),
+      );
+      expect(report.endpoints.map((ep) => ep.telegramDcCount), [
+        5,
+        4,
+        1,
+        0,
+        null,
+        null,
+        null,
+      ]);
+      final saved = jsonDecode(report.toImportJson())['working'] as List;
+      expect(saved[1]['telegram'], true);
+      expect(saved[1]['telegram_dc_count'], 4);
+      expect(saved[2]['telegram'], true);
+      expect(saved[3]['telegram'], false);
+      expect(saved.last.containsKey('telegram'), false);
+    },
+  );
+
+  test('saved flags and ambiguous legacy Telegram status are localized', () {
+    expect(
+      warpScoutNoteLabel(
+        'AMS · Amsterdam, NL · Telegram unavailable',
+        russian: true,
+      ),
+      '🇳🇱 AMS · Amsterdam, NL · Telegram не подтверждён',
+    );
+    expect(
+      warpScoutNoteLabel('Telegram OK', russian: true),
+      'Telegram ответил',
+    );
+    expect(warpScoutNoteLabel('Telegram unavailable'), 'Telegram unconfirmed');
+  });
+
   test('keeps only working unique IPv4 and IPv6 endpoints', () {
     final input = completed('masque-h2', [
       {

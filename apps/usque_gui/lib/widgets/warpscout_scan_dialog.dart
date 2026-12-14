@@ -414,6 +414,14 @@ class _WarpScoutScanDialogState extends State<WarpScoutScanDialog> {
           ),
         const SizedBox(height: 8),
         if (_telegram)
+          Text(
+            t(
+              'Telegram shows how many data centers replied through the tunnel. A partial result can still work.',
+              'Показано, сколько дата-центров Telegram ответили через туннель. Telegram может работать и при частичном ответе.',
+            ),
+            style: theme.textTheme.bodySmall,
+          ),
+        if (_telegram)
           Wrap(
             spacing: 8,
             children: [
@@ -431,6 +439,11 @@ class _WarpScoutScanDialogState extends State<WarpScoutScanDialog> {
                     report.endpoints.sort(
                       (a, b) => WarpScoutEndpoint.compare(a, b, order),
                     );
+                    if (_onePerIp && _selected != null) {
+                      _selected = report.endpoints.firstWhere(
+                        (ep) => ep.ip == _selected!.ip,
+                      );
+                    }
                   }),
                 ),
             ],
@@ -495,11 +508,15 @@ class _WarpScoutScanDialogState extends State<WarpScoutScanDialog> {
                     else
                       t('No RTT', 'Нет замера'),
                     if (_telegram)
-                      switch (ep.telegram) {
-                        true => t('Telegram available', 'Telegram доступен'),
-                        false => t(
-                          'Telegram unavailable',
-                          'Telegram недоступен',
+                      switch (ep.telegramDcCount) {
+                        0 => t(
+                          'Telegram 0/5 · No reply',
+                          'Telegram 0/5 · Нет ответа',
+                        ),
+                        final int count => 'Telegram $count/$telegramDcTotal',
+                        null when ep.telegram == false => t(
+                          'Telegram unconfirmed',
+                          'Telegram не подтверждён',
                         ),
                         null => t('Telegram untested', 'Telegram не проверен'),
                       },

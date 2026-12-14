@@ -7,10 +7,26 @@ import '../../core/app_strings.dart';
 import '../../core/usque_motion.dart';
 import '../../core/usque_theme.dart';
 import '../../models/endpoint_subscriptions.dart';
+import '../../services/warpscout_scan_codec.dart' show warpScoutNoteLabel;
 import '../../state/app_controller.dart';
 import '../common.dart';
 import '../tv_text_input.dart';
 import '../usque_dialog.dart';
+
+String _endpointLabel(
+  EndpointSubscription? sub,
+  SubscriptionEndpoint endpoint,
+  int defaultPort,
+  AppStrings strings,
+) {
+  if (sub?.importedFromWarpScout == true && endpoint.note.isNotEmpty) {
+    return warpScoutNoteLabel(
+      endpoint.note,
+      russian: strings.languageCode == 'ru',
+    );
+  }
+  return endpoint.primaryLabel(defaultPort);
+}
 
 /// Compact Home row shown only when the active account uses an endpoint
 /// subscription, enabling single-click switching within that subscription.
@@ -42,7 +58,7 @@ class EndpointSubscriptionHomeLink extends StatelessWidget {
       final defaultPort = controller.activeProfile.endpointPort;
       final epLabel = active == null
           ? strings.get('sub_active')
-          : active.endpoint.primaryLabel(defaultPort);
+          : _endpointLabel(sub, active.endpoint, defaultPort, strings);
       final valueText = '$subName · $epLabel';
       final removedUpstream = active?.removedUpstream == true;
       final busy = controller.busy || subs.busy;
@@ -319,7 +335,14 @@ class _QuickSwitchContentState extends State<_QuickSwitchContent> {
                       LucideIcons.triangleAlert,
                       color: statusToneColor(context, StatusTone.warning),
                     ),
-                    title: Text(retained.primaryLabel(widget.defaultPort)),
+                    title: Text(
+                      _endpointLabel(
+                        sub,
+                        retained,
+                        widget.defaultPort,
+                        strings,
+                      ),
+                    ),
                     subtitle: Text(strings.get('sub_removed_upstream')),
                     trailing: const Icon(LucideIcons.check, size: 18),
                     onTap: () => Navigator.of(context).pop(retained.id),
@@ -341,7 +364,7 @@ class _QuickSwitchContentState extends State<_QuickSwitchContent> {
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                     title: Text(
-                      ep.primaryLabel(widget.defaultPort),
+                      _endpointLabel(sub, ep, widget.defaultPort, strings),
                       textDirection: ep.note.isEmpty ? TextDirection.ltr : null,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

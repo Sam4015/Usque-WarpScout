@@ -26,7 +26,11 @@ runtime and scanner. No separate app or second WARP registration is needed.
 3. Start the scan. Use **Stop** to cancel. A cancelled operation discards its results.
 4. Results show tunnel latency, falling back to endpoint latency when necessary.
    The default order puts the lowest measured latency first. **Telegram first**
-   prioritizes confirmed Telegram access, then latency. Each IP and port pair
+   sorts by the number of Telegram data centers that
+   responded through the tunnel, then by latency. A result of 4/5 means four
+   answers, even though WarpScout's all-five flag is false. A result of 0/5
+   means no reply during that check. Old saved lists lack individual counts,
+   so run a new scan to see them. Each IP and port pair
    is distinct. **Best port per IP** groups the display and saved list by IP.
    COLO, city and country come from the tunnel's metadata, when available.
    The flag uses the COLO country, which may differ from the exit region.
