@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/usque_theme.dart';
 import '../services/warpscout_scan_codec.dart';
+import 'tv_text_input.dart';
 import 'usque_dialog.dart';
 
 typedef WarpScoutSelection = ({String json, String? address});
@@ -386,7 +387,7 @@ class _WarpScoutScanDialogState extends State<WarpScoutScanDialog> {
             ),
           ),
         if (report.endpoints.length > _pageSize)
-          TextField(
+          tvTextField(
             decoration: InputDecoration(
               hintText: t('IP, port, COLO or city', 'IP, порт, COLO или город'),
               prefixIcon: const Icon(LucideIcons.search),
