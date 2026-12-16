@@ -25,7 +25,8 @@
 
 <p align="center">
   An unofficial client compatible with Cloudflare® WARP® services for Windows, macOS, Linux and Android / Android TV,<br>
-  with a native Flutter interface and a Rust MASQUE engine.
+  with a native Flutter interface and a Rust MASQUE engine.<br>
+  Android also integrates WarpScout for MASQUE H3/H2 endpoint discovery, tunnel verification and optional Telegram checks.
 </p>
 
 <p align="center">
