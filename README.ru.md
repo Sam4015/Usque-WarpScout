@@ -25,7 +25,8 @@
 
 <p align="center">
   Неофициальный клиент, совместимый с сервисами Cloudflare® WARP®, для Windows, macOS, Linux и Android / Android TV,<br>
-  с нативным интерфейсом Flutter и движком MASQUE на Rust.
+  с нативным интерфейсом Flutter и движком MASQUE на Rust.<br>
+  В Android встроен WarpScout — сканер конечных точек MASQUE H3/H2 с проверкой туннелей и доступности Telegram.
 </p>
 
 <p align="center">
