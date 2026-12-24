@@ -244,9 +244,14 @@ class HomeChainSummary extends StatelessWidget {
 /// Quick access to an already configured Proton exit. Keep the saved
 /// account and server selection when returning to plain WARP.
 class HomeProtonMode extends StatefulWidget {
-  const HomeProtonMode({required this.controller, super.key});
+  const HomeProtonMode({
+    required this.controller,
+    this.onSetup,
+    super.key,
+  });
 
   final AppController controller;
+  final VoidCallback? onSetup;
 
   @override
   State<HomeProtonMode> createState() => _HomeProtonModeState();
@@ -350,12 +355,12 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
     ),
     builder: (context, view) {
       final exit = view.exit;
-      if (!view.available ||
-          exit == null ||
-          exit.source != ChainSource.protonVpn ||
-          exit.profileId == null) {
+      if (!view.available) {
         return const SizedBox.shrink();
       }
+      final configured = exit != null &&
+          exit.source == ChainSource.protonVpn &&
+          exit.profileId != null;
       return Padding(
         padding: const EdgeInsets.only(bottom: UsqueSpace.m),
         child: Column(
@@ -367,12 +372,19 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
                 ButtonSegment(value: false, label: Text('WARP')),
                 ButtonSegment(value: true, label: Text('WARP + Proton')),
               ],
-              selected: {exit.enabled},
+              selected: {configured && (exit?.enabled ?? false)},
               onSelectionChanged: _saving || view.blocked
                   ? null
-                  : (selection) => _select(selection.single),
+                  : (selection) {
+                      if (!configured && selection.single) {
+                        widget.onSetup?.call();
+                      } else {
+                        _select(selection.single);
+                      }
+                    },
             ),
-            if (widget.controller.engineCapabilities?.protonServerSwitching ==
+            if (configured &&
+                widget.controller.engineCapabilities?.protonServerSwitching ==
                 true)
               OutlinedButton.icon(
                 key: const ValueKey('home-proton-server'),
