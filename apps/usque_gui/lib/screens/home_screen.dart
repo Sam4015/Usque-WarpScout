@@ -81,11 +81,6 @@ class HomeScreen extends StatelessWidget {
                 controller: controller,
                 onSetup: onOpenChainProxy ?? openChainProxy,
               ),
-              HomeChainSummary(
-                controller: controller,
-                strings: strings,
-                onOpen: onOpenChainProxy ?? openChainProxy,
-              ),
               HomeConnectionHero(
                 controller: controller,
                 strings: strings,
@@ -100,6 +95,11 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: UsqueSpace.m),
               HomeStatusCard(controller: controller, strings: strings),
+              HomeChainSummary(
+                controller: controller,
+                strings: strings,
+                onOpen: onOpenChainProxy ?? openChainProxy,
+              ),
             ],
           ),
         ),
