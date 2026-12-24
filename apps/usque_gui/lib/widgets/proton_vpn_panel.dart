@@ -60,6 +60,7 @@ class ProtonVpnPanelState extends State<ProtonVpnPanel> {
   List<Map<Object?, Object?>> _profiles = const [];
   Timer? _timer;
   bool _busy = false;
+  bool _autoSelected = false;
   bool _launchUnconfirmed = false;
   bool _verifying = false;
   bool _handoffLoading = false;
@@ -357,6 +358,20 @@ class ProtonVpnPanelState extends State<ProtonVpnPanel> {
       }
     }
     if (recoverLaunch && mounted) await _command({'action': 'get'});
+    if (mounted &&
+        widget.autoGuest &&
+        !_blocked &&
+        _error == null &&
+        (_job.isEmpty || _state == 'completed') &&
+        _profiles.length == 1 &&
+        (_profiles.single['server_count'] as int? ?? 0) > 0 &&
+        !_autoSelected) {
+      final id = _profiles.single['id'];
+      if (id is String && widget.onSelectProfile != null) {
+        _autoSelected = true;
+        widget.onSelectProfile!(id);
+      }
+    }
   }
 
   void _updateVerification() {
