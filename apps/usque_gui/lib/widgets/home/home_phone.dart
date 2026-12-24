@@ -6,6 +6,7 @@ import '../../core/app_strings.dart';
 import '../../core/chain_home_status.dart';
 import '../../core/chain_scope_presentation.dart';
 import '../../core/chain_strings.dart';
+import '../../core/proton_strings.dart';
 import '../../core/usque_theme.dart';
 import '../../models/app_models.dart';
 import '../../state/app_controller.dart';
@@ -13,6 +14,7 @@ import '../chain_exit_summary.dart';
 import '../chain_source_icon.dart';
 import '../common.dart';
 import '../controller_selector.dart';
+import '../proton_vpn_panel.dart';
 import '../usque_logo.dart';
 import 'home_details.dart';
 import 'home_endpoint_subscription.dart';
@@ -286,6 +288,50 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
     }
   }
 
+  Future<void> _chooseServer() async {
+    final app = widget.controller;
+    final profile = app.activeProfile;
+    final exit = profile.chainExit;
+    final id = exit?.profileId;
+    if (_saving || exit == null || id == null) return;
+    setState(() => _saving = true);
+    try {
+      final choice = await chooseSavedProtonServer(
+        context,
+        app,
+        id,
+        exit.protonServerId,
+      );
+      if (!mounted || choice == null) return;
+      final latest = app.activeProfile;
+      if (latest.id != profile.id ||
+          latest.chainExit != exit ||
+          app.busy ||
+          app.snapshot.isTransitional ||
+          app.networkSettings.needsConfirmation ||
+          !app.profileWritesAllowed) {
+        return;
+      }
+      final saved = await app.saveNetwork(
+        latest.copyWith(chainExit: exit.copyWith(protonServerId: choice)),
+        changedFields: ['chain_exit'],
+      );
+      if (!saved && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(app.lastError ?? app.strings.chain('error'))),
+        );
+      }
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(app.strings.proton('invalid_directory'))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ControllerSelector<
     ({ChainExitSettings? exit, bool available, bool blocked})
@@ -312,16 +358,29 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
       }
       return Padding(
         padding: const EdgeInsets.only(bottom: UsqueSpace.m),
-        child: SegmentedButton<bool>(
-          key: const ValueKey('home-proton-mode'),
-          segments: const [
-            ButtonSegment(value: false, label: Text('WARP')),
-            ButtonSegment(value: true, label: Text('WARP + Proton')),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SegmentedButton<bool>(
+              key: const ValueKey('home-proton-mode'),
+              segments: const [
+                ButtonSegment(value: false, label: Text('WARP')),
+                ButtonSegment(value: true, label: Text('WARP + Proton')),
+              ],
+              selected: {exit.enabled},
+              onSelectionChanged: _saving || view.blocked
+                  ? null
+                  : (selection) => _select(selection.single),
+            ),
+            if (widget.controller.engineCapabilities?.protonServerSwitching ==
+                true)
+              OutlinedButton.icon(
+                key: const ValueKey('home-proton-server'),
+                onPressed: _saving || view.blocked ? null : _chooseServer,
+                icon: const Icon(LucideIcons.globe),
+                label: Text(widget.controller.strings.proton('choose_server')),
+              ),
           ],
-          selected: {exit.enabled},
-          onSelectionChanged: _saving || view.blocked
-              ? null
-              : (selection) => _select(selection.single),
         ),
       );
     },
