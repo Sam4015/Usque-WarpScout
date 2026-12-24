@@ -255,6 +255,7 @@ WarpScoutReport warpScoutCompletedReport(
       if (value is num &&
           value.isFinite &&
           value >= 0 &&
+          (entry.key != 'lossPercent' || value <= 100) &&
           (!entry.key.endsWith('PingMs') || value > 0)) {
         row[entry.value] = value;
       }
