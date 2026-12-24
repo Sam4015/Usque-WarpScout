@@ -314,6 +314,32 @@ void main() {
       );
     },
   );
+  testWidgets('full scan reports failed stability checks', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('H2'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Full WarpScout scan'));
+    await tester.pumpAndSettle();
+    parts = [
+      utf8.encode(
+        jsonEncode({
+          'schemaVersion': 1,
+          'operation': 'scan',
+          'type': 'completed',
+          'payload': {'protocol': 'masque-h2', 'results': []},
+        }),
+      ),
+    ];
+    await tester.tap(find.text('Start'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('No tunnel passed the stability check'),
+      findsOneWidget,
+    );
+    expect(find.text('Start'), findsOneWidget);
+    expect(selection, isNull);
+  });
+
   testWidgets('full scan decodes chunks and paginates without hiding a port', (
     tester,
   ) async {
