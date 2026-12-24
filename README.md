@@ -30,11 +30,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Sam4015/usque-app/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/github/v/release/Sam4015/usque-app?style=for-the-badge&label=Download&color=C2500C"></a>
+  <a href="https://github.com/Sam4015/Usque-WarpScout/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/github/v/release/Sam4015/Usque-WarpScout?style=for-the-badge&label=Download&color=C2500C"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Sam4015/usque-app/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/Sam4015/usque-app/total?color=C2500C"></a>
+  <a href="https://github.com/Sam4015/Usque-WarpScout/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/Sam4015/Usque-WarpScout/total?color=C2500C"></a>
   <img alt="Platforms: Windows, macOS, Linux, Android" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-555555">
   <a href="LICENSE.md"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-C2500C.svg"></a>
 </p>
@@ -148,7 +148,7 @@ flowchart LR
 
 The upstream **v0.4.0** base enables system-wide VPN (TUN) on macOS, adds WARP endpoint subscriptions and `config.json` import/export, expands Android per-app VPN and searchable routing lists (up to 4,096 rules per kind), adds VPN Gate UDP nodes and tunnel-test sorting, and improves uplink throughput. For an installed version, follow its release notes and the documentation at its tag.
 
-This fork's Android releases add the integrated WarpScout scanner: **v0.4.0-ws5** introduces MASQUE H3/H2 endpoint discovery, IPv4/IPv6 scans, Telegram-through-tunnel checks, latency sorting and direct save/apply to the active profile. **v0.4.0-ws6** improves Telegram reporting by showing replies from each of five data centers (for example, **4/5**) and sorting Telegram-first results by reply count before latency. Download the latest fork build from [this repository's Releases](https://github.com/Sam4015/usque-app/releases).
+This fork's Android releases add the integrated WarpScout scanner: **v0.4.0-ws5** introduces MASQUE H3/H2 endpoint discovery, IPv4/IPv6 scans, Telegram-through-tunnel checks, latency sorting and direct save/apply to the active profile. **v0.4.0-ws6** improves Telegram reporting by showing replies from each of five data centers (for example, **4/5**) and sorting Telegram-first results by reply count before latency. Download the latest fork build from [this repository's Releases](https://github.com/Sam4015/Usque-WarpScout/releases).
 
 | Platform | Minimum system | Package |
 | --- | --- | --- |
@@ -160,7 +160,7 @@ This fork's Android releases add the integrated WarpScout scanner: **v0.4.0-ws5*
 Windows x64 requires a CPU supporting **x86-64-v2**; ARM64 Windows uses the native ARM64 package. When the Android ABI is unknown, use the larger universal APK, which contains all three ABIs. Each release also includes two Windows MSI files reserved for in-app updates; install Windows manually with the EXE.
 
 > [!IMPORTANT]
-> **Download official packages only from [GitHub Releases](https://github.com/Sam4015/usque-app/releases).** Pull Request artifacts, local builds, and untagged binaries are not official.
+> **Download official packages only from [GitHub Releases](https://github.com/Sam4015/Usque-WarpScout/releases).** Pull Request artifacts, local builds, and untagged binaries are not official.
 >
 > **Verify before installing.** Compare the package SHA-256 with `SHA256SUMS` and GitHub's asset digest, then verify the signer fingerprint published in the release notes. On Linux, also verify the Ed25519 manifest. Stop if any value differs.
 >
@@ -268,7 +268,7 @@ are outside this release's scope.
 
 ### macOS
 
-Official macOS packages (Apple Silicon `arm64` and Intel `x86_64` DMGs on macOS 13 and later) are published on [GitHub Releases](https://github.com/Sam4015/usque-app/releases) with project self-signing (not notarized by Apple).
+Official macOS packages (Apple Silicon `arm64` and Intel `x86_64` DMGs on macOS 13 and later) are published on [GitHub Releases](https://github.com/Sam4015/Usque-WarpScout/releases) with project self-signing (not notarized by Apple).
 
 - **System-wide TUN/VPN and system proxy (since v0.4.0):** install the macOS background service during first-run setup or in **Settings** to enable system-wide TUN/VPN (with PF protection and DNS/route recovery) and system proxy. Local HTTP and SOCKS5 proxies work out of the box without installing the background service.
 - **Single Keychain approval:** accounts and shared secrets are sealed under one Keychain vault key, so app updates ask for approval once instead of per item.
