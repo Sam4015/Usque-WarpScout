@@ -77,6 +77,7 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               notice,
+              HomeProtonMode(controller: controller),
               HomeChainSummary(
                 controller: controller,
                 strings: strings,
