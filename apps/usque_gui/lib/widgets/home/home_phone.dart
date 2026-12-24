@@ -239,6 +239,95 @@ class HomeChainSummary extends StatelessWidget {
       );
 }
 
+/// Quick access to an already configured Proton exit. Keep the saved
+/// account and server selection when returning to plain WARP.
+class HomeProtonMode extends StatefulWidget {
+  const HomeProtonMode({required this.controller, super.key});
+
+  final AppController controller;
+
+  @override
+  State<HomeProtonMode> createState() => _HomeProtonModeState();
+}
+
+class _HomeProtonModeState extends State<HomeProtonMode> {
+  bool _saving = false;
+
+  Future<void> _select(bool enabled) async {
+    final app = widget.controller;
+    final profile = app.activeProfile;
+    final exit = profile.chainExit;
+    if (_saving ||
+        app.busy ||
+        !app.profileWritesAllowed ||
+        app.snapshot.isTransitional ||
+        app.networkSettings.needsConfirmation ||
+        exit == null ||
+        exit.source != ChainSource.protonVpn ||
+        exit.profileId == null ||
+        exit.enabled == enabled ||
+        profile.vpnGate.enabled ||
+        profile.dataPlane == DataPlaneMode.l4Proxy) {
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final saved = await app.saveNetwork(
+        profile.copyWith(chainExit: exit.copyWith(enabled: enabled)),
+        changedFields: ['chain_exit'],
+      );
+      if (!saved && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(app.lastError ?? app.strings.chain('error'))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ControllerSelector<
+    ({ChainExitSettings? exit, bool available, bool blocked})
+  >(
+    controller: widget.controller,
+    active: (app) => app.section == AppSection.home,
+    selector: (app) => (
+      exit: app.activeProfile.chainExit,
+      available: app.engineCapabilities?.chainProtonVpn == true,
+      blocked: app.busy ||
+          !app.profileWritesAllowed ||
+          app.snapshot.isTransitional ||
+          app.networkSettings.needsConfirmation ||
+          app.activeProfile.vpnGate.enabled ||
+          app.activeProfile.dataPlane == DataPlaneMode.l4Proxy,
+    ),
+    builder: (context, view) {
+      final exit = view.exit;
+      if (!view.available ||
+          exit == null ||
+          exit.source != ChainSource.protonVpn ||
+          exit.profileId == null) {
+        return const SizedBox.shrink();
+      }
+      return Padding(
+        padding: const EdgeInsets.only(bottom: UsqueSpace.m),
+        child: SegmentedButton<bool>(
+          key: const ValueKey('home-proton-mode'),
+          segments: const [
+            ButtonSegment(value: false, label: Text('WARP')),
+            ButtonSegment(value: true, label: Text('WARP + Proton')),
+          ],
+          selected: {exit.enabled},
+          onSelectionChanged: _saving || view.blocked
+              ? null
+              : (selection) => _select(selection.single),
+        ),
+      );
+    },
+  );
+}
+
 typedef _StatusView = ({
   bool scenes,
   String killKey,
