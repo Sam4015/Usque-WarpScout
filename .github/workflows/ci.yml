@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, dev, 'release/**']
+    branches: [main, dev, develop, 'release/**']
   pull_request:
-    branches: [main, dev]
+    branches: [main, dev, develop]
     types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
 
