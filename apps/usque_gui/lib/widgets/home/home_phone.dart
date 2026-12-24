@@ -260,6 +260,44 @@ class HomeProtonMode extends StatefulWidget {
 class _HomeProtonModeState extends State<HomeProtonMode> {
   bool _saving = false;
 
+  Future<void> _setupProton() async {
+    final app = widget.controller;
+    if (_saving || app.busy) return;
+    if (!app.snapshot.isConnected) {
+      widget.onSetup?.call();
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('WARP + Proton'),
+          content: SizedBox(
+            width: 480,
+            child: SingleChildScrollView(
+              child: ProtonVpnPanel(
+                controller: app,
+                autoGuest: true,
+                onChanged: () {},
+                onSelectProfile: (_) => Navigator.of(dialogContext).pop(),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(MaterialLocalizations.of(dialogContext).closeButtonLabel),
+            ),
+          ],
+        ),
+      );
+      if (mounted) widget.onSetup?.call();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   Future<void> _select(bool enabled) async {
     final app = widget.controller;
     final profile = app.activeProfile;
@@ -377,7 +415,7 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
                   ? null
                   : (selection) {
                       if (!configured && selection.single) {
-                        widget.onSetup?.call();
+                        _setupProton();
                       } else {
                         _select(selection.single);
                       }
