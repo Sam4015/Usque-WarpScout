@@ -299,7 +299,7 @@ class _WarpScoutScanDialogState extends State<WarpScoutScanDialog> {
         setState(
           () => _error = error is! WarpScoutEmptyReport
               ? t('Invalid WarpScout report.', 'Некорректный отчёт WarpScout.')
-              : _durability
+              : (_durability || _useFull)
               ? t(
                   'No tunnel passed the stability check. Try a standard scan.',
                   'Туннели не прошли проверку стабильности. Попробуйте обычный поиск.',
