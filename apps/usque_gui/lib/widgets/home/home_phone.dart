@@ -287,7 +287,7 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
         );
         return;
       }
-      await showDialog<void>(
+      final selected = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('WARP + Proton'),
@@ -298,7 +298,7 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
                 controller: app,
                 autoGuest: true,
                 onChanged: () {},
-                onSelectProfile: (_) => Navigator.of(dialogContext).pop(),
+                onSelectProfile: (id) => Navigator.of(dialogContext).pop(id),
               ),
             ),
           ),
@@ -310,7 +310,44 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
           ],
         ),
       );
-      if (mounted) widget.onSetup?.call();
+      if (!mounted || selected == null || app.activeProfile.id != profileId) {
+        return;
+      }
+      final library = await app.chainProfile({'action': 'list'});
+      if (!mounted || app.activeProfile.id != profileId) return;
+      final proton = library.profiles.where(
+        (p) => p.id == selected && p.source == ChainSource.protonVpn,
+      ).firstOrNull;
+      if (library.error != null || proton == null ||
+          app.busy || !app.profileWritesAllowed ||
+          app.networkSettings.needsConfirmation ||
+          app.snapshot.isTransitional) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(app.strings.chain('error'))),
+        );
+        return;
+      }
+      final latest = app.activeProfile;
+      if (latest.vpnGate.enabled || latest.dataPlane == DataPlaneMode.l4Proxy) {
+        return;
+      }
+      final saved = await app.saveNetwork(
+        latest.copyWith(
+          chainExit: ChainExitSettings(
+            enabled: true,
+            source: ChainSource.protonVpn,
+            profileId: proton.id,
+            revision: proton.revision,
+            protonServerId: '',
+          ),
+        ),
+        changedFields: ['chain_exit'],
+      );
+      if (!saved && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(app.lastError ?? app.strings.chain('error'))),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
