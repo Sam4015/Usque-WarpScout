@@ -263,12 +263,30 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
   Future<void> _setupProton() async {
     final app = widget.controller;
     if (_saving || app.busy) return;
-    if (!app.snapshot.isConnected) {
-      widget.onSetup?.call();
-      return;
-    }
+    final profileId = app.activeProfile.id;
     setState(() => _saving = true);
     try {
+      if (!app.snapshot.isConnected) {
+        await app.connectOrDisconnect();
+        final intent = app.connectionIntent;
+        for (var attempt = 0; attempt < 60; attempt++) {
+          if (!mounted ||
+              app.activeProfile.id != profileId ||
+              app.connectionIntent != intent) {
+            return;
+          }
+          if (app.snapshot.isConnected) break;
+          if (!app.snapshot.isTransitional && !app.busy) break;
+          await Future<void>.delayed(const Duration(seconds: 1));
+        }
+      }
+      if (!mounted || app.activeProfile.id != profileId) return;
+      if (!app.snapshot.isConnected) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(app.lastError ?? app.strings.chain('error'))),
+        );
+        return;
+      }
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
