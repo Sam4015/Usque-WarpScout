@@ -305,7 +305,9 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(MaterialLocalizations.of(dialogContext).closeButtonLabel),
+              child: Text(
+                MaterialLocalizations.of(dialogContext).closeButtonLabel,
+              ),
             ),
           ],
         ),
@@ -315,11 +317,13 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
       }
       final library = await app.chainProfile({'action': 'list'});
       if (!mounted || app.activeProfile.id != profileId) return;
-      final proton = library.profiles.where(
-        (p) => p.id == selected && p.source == ChainSource.protonVpn,
-      ).firstOrNull;
-      if (library.error != null || proton == null ||
-          app.busy || !app.profileWritesAllowed ||
+      final proton = library.profiles
+          .where((p) => p.id == selected && p.source == ChainSource.protonVpn)
+          .firstOrNull;
+      if (library.error != null ||
+          proton == null ||
+          app.busy ||
+          !app.profileWritesAllowed ||
           app.networkSettings.needsConfirmation ||
           app.snapshot.isTransitional) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -439,7 +443,8 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
     selector: (app) => (
       exit: app.activeProfile.chainExit,
       available: app.engineCapabilities?.chainProtonVpn == true,
-      blocked: app.busy ||
+      blocked:
+          app.busy ||
           !app.profileWritesAllowed ||
           app.snapshot.isTransitional ||
           app.networkSettings.needsConfirmation ||
@@ -451,7 +456,8 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
       if (!view.available) {
         return const SizedBox.shrink();
       }
-      final configured = exit != null &&
+      final configured =
+          exit != null &&
           exit.source == ChainSource.protonVpn &&
           exit.profileId != null;
       return Padding(
