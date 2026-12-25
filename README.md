@@ -68,6 +68,13 @@
 
 <p align="center"><sub>English interface previews rendered from the current source with sample data.</sub></p>
 
+## Latest development changes (WS7)
+
+- Updated the mobile Home screen with Proton VPN setup and chain-profile selection.
+- Updated the integrated WarpScout scan dialog and result decoding, with accompanying tests.
+- Updated build and CI workflows. Android APK compilation succeeded and the owner confirmed operation on a phone; desktop CI and golden-image checks are not yet fully passing.
+- These changes are merged into main; a tagged WS7 release is not implied.
+
 ## Overview
 
 - **Performance** — a Rust MASQUE engine over HTTP/3 with automatic HTTP/2 fallback, batched UDP I/O and segmentation offload (Linux/Android GSO, Windows send offload), larger UDP send and receive buffers on Windows and Android, and selectable congestion control including BBRv2 and experimental BBRv3.
