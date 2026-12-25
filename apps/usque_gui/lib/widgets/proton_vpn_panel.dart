@@ -30,6 +30,7 @@ class ProtonVpnPanel extends StatefulWidget {
     this.selectionEnabled = true,
     this.selectedServerId,
     this.onSelectServer,
+    this.autoGuest = false,
     super.key,
   });
   final AppController controller;
@@ -42,6 +43,9 @@ class ProtonVpnPanel extends StatefulWidget {
   final ValueChanged<String>? onSelectProfile;
   final Future<bool> Function(List<String>)? beforeRemove;
   final bool selectionEnabled;
+
+  /// Opt-in guest registration after a successful initial catalogue read.
+  final bool autoGuest;
   final String? selectedServerId;
   final void Function(String profileId, String serverId)? onSelectServer;
 
@@ -56,6 +60,7 @@ class ProtonVpnPanelState extends State<ProtonVpnPanel> {
   List<Map<Object?, Object?>> _profiles = const [];
   Timer? _timer;
   bool _busy = false;
+  bool _autoSelected = false;
   bool _launchUnconfirmed = false;
   bool _verifying = false;
   bool _handoffLoading = false;
@@ -120,7 +125,16 @@ class ProtonVpnPanelState extends State<ProtonVpnPanel> {
   @override
   void initState() {
     super.initState();
-    unawaited(_command({'action': 'get'}));
+    unawaited(_initialize());
+  }
+
+  Future<void> _initialize() async {
+    await _command({'action': 'get'});
+    if (!mounted || !widget.autoGuest || _blocked || _error != null) return;
+    // Never create another account when one already exists, or when the
+    // previous job may have left remote state unresolved.
+    if (_profiles.isNotEmpty || _job.isNotEmpty) return;
+    await _command({'action': 'guest'});
   }
 
   void _updatePolling() {
@@ -344,6 +358,20 @@ class ProtonVpnPanelState extends State<ProtonVpnPanel> {
       }
     }
     if (recoverLaunch && mounted) await _command({'action': 'get'});
+    if (mounted &&
+        widget.autoGuest &&
+        !_blocked &&
+        _error == null &&
+        (_job.isEmpty || _state == 'completed') &&
+        _profiles.length == 1 &&
+        (_profiles.single['server_count'] as int? ?? 0) > 0 &&
+        !_autoSelected) {
+      final id = _profiles.single['id'];
+      if (id is String && widget.onSelectProfile != null) {
+        _autoSelected = true;
+        widget.onSelectProfile!(id);
+      }
+    }
   }
 
   void _updateVerification() {

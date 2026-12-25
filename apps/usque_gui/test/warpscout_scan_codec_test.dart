@@ -22,6 +22,23 @@ void main() {
     'payload': {'protocol': protocol, 'results': results},
   });
 
+  test('rejects packet loss outside the percentage range', () {
+    final report = warpScoutCompletedReport(
+      completed('masque', [
+        for (final (i, loss) in [-1, 0, 100, 101].indexed)
+          {
+            'endpoint': '192.0.2.1:${i + 1}',
+            'working': true,
+            'durable': true,
+            'lossPercent': loss,
+          },
+      ]),
+      WarpScoutProtocol.h3,
+    );
+    final rows = jsonDecode(report.toImportJson())['working'] as List;
+    expect(rows.map((row) => row['loss_pct']), [null, 0, 100, null]);
+  });
+
   test(
     'Telegram counts partial replies, ranks DCs, and imports usable routes',
     () {

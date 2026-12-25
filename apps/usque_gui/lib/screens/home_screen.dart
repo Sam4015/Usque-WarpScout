@@ -77,10 +77,9 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               notice,
-              HomeChainSummary(
+              HomeProtonMode(
                 controller: controller,
-                strings: strings,
-                onOpen: onOpenChainProxy ?? openChainProxy,
+                onSetup: onOpenChainProxy ?? openChainProxy,
               ),
               HomeConnectionHero(
                 controller: controller,
@@ -96,6 +95,11 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: UsqueSpace.m),
               HomeStatusCard(controller: controller, strings: strings),
+              HomeChainSummary(
+                controller: controller,
+                strings: strings,
+                onOpen: onOpenChainProxy ?? openChainProxy,
+              ),
             ],
           ),
         ),

@@ -30,11 +30,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Sam4015/usque-app/releases/latest"><img alt="Скачать последний выпуск" src="https://img.shields.io/github/v/release/Sam4015/usque-app?style=for-the-badge&label=Download&color=C2500C"></a>
+  <a href="https://github.com/Sam4015/Usque-WarpScout/releases/latest"><img alt="Скачать последний выпуск" src="https://img.shields.io/github/v/release/Sam4015/Usque-WarpScout?style=for-the-badge&label=Download&color=C2500C"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Sam4015/usque-app/releases"><img alt="Всего загрузок" src="https://img.shields.io/github/downloads/Sam4015/usque-app/total?color=C2500C"></a>
+  <a href="https://github.com/Sam4015/Usque-WarpScout/releases"><img alt="Всего загрузок" src="https://img.shields.io/github/downloads/Sam4015/Usque-WarpScout/total?color=C2500C"></a>
   <img alt="Платформы: Windows, macOS, Linux, Android" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-555555">
   <a href="LICENSE.md"><img alt="Лицензия MIT" src="https://img.shields.io/badge/license-MIT-C2500C.svg"></a>
 </p>
@@ -148,7 +148,7 @@ flowchart LR
 
 Базовая версия upstream **v0.4.0** включает системный VPN (TUN) на macOS, добавляет подписки на конечные точки WARP и импорт/экспорт `config.json`, расширяет выбор VPN по приложениям в Android и поиск по спискам маршрутизации (до 4096 правил каждого вида), добавляет UDP-узлы VPN Gate и сортировку по результатам туннельных проверок, а также повышает пропускную способность отдачи. Для установленной версии сверяйтесь с примечаниями к выпуску и документацией на её теге.
 
-Android-сборки этого форка дополняют проект встроенным сканером WarpScout: **v0.4.0-ws5** добавляет поиск MASQUE H3/H2 по IPv4/IPv6, проверку Telegram через туннель, сортировку по задержке и сохранение/применение найденного адреса к активному профилю. В **v0.4.0-ws6** улучшено отображение результатов Telegram: показывается число ответивших из пяти дата-центров (например, **4/5**), а сортировка «Сначала Telegram» учитывает число ответов перед задержкой. Последнюю сборку форка можно скачать в [Releases этого репозитория](https://github.com/Sam4015/usque-app/releases).
+Android-сборки этого форка дополняют проект встроенным сканером WarpScout: **v0.4.0-ws5** добавляет поиск MASQUE H3/H2 по IPv4/IPv6, проверку Telegram через туннель, сортировку по задержке и сохранение/применение найденного адреса к активному профилю. В **v0.4.0-ws6** улучшено отображение результатов Telegram: показывается число ответивших из пяти дата-центров (например, **4/5**), а сортировка «Сначала Telegram» учитывает число ответов перед задержкой. Последнюю сборку форка можно скачать в [Releases этого репозитория](https://github.com/Sam4015/Usque-WarpScout/releases).
 
 | Платформа | Минимальная ОС | Пакеты |
 | --- | --- | --- |
@@ -160,7 +160,7 @@ Android-сборки этого форка дополняют проект вс�
 Windows x64 требует процессор с поддержкой **x86-64-v2**; для ARM64 Windows используйте нативный пакет ARM64. Если ABI Android неизвестен, возьмите универсальный APK большего размера со всеми тремя ABI. Каждый выпуск также содержит два Windows MSI только для обновления из приложения; для ручной установки Windows используйте EXE.
 
 > [!IMPORTANT]
-> **Скачивайте официальные пакеты только из [GitHub Releases](https://github.com/Sam4015/usque-app/releases).** Артефакты Pull Request, локальные сборки и двоичные файлы без тега не являются официальными.
+> **Скачивайте официальные пакеты только из [GitHub Releases](https://github.com/Sam4015/Usque-WarpScout/releases).** Артефакты Pull Request, локальные сборки и двоичные файлы без тега не являются официальными.
 >
 > **Проверяйте перед установкой.** Сравните SHA-256 пакета с `SHA256SUMS` и дайджестом файла на GitHub, затем проверьте отпечаток подписанта из примечаний к выпуску. В Linux также проверьте подпись манифеста Ed25519. Если любое значение не совпадает, остановитесь.
 >
@@ -267,7 +267,7 @@ iOS, распространение через магазины приложен
 
 ### macOS
 
-Официальные пакеты для macOS (образы DMG для Apple Silicon `arm64` и Intel `x86_64` на macOS 13 и новее) публикуются в [GitHub Releases](https://github.com/Sam4015/usque-app/releases) и подписаны фиксированным самоподписанным сертификатом проекта (без нотаризации Apple).
+Официальные пакеты для macOS (образы DMG для Apple Silicon `arm64` и Intel `x86_64` на macOS 13 и новее) публикуются в [GitHub Releases](https://github.com/Sam4015/Usque-WarpScout/releases) и подписаны фиксированным самоподписанным сертификатом проекта (без нотаризации Apple).
 
 - **Системный TUN/VPN и системный прокси (начиная с v0.4.0):** установите фоновую службу macOS при первом запуске или в **Настройках**, чтобы включить системный TUN/VPN (с защитой PF и восстановлением DNS/маршрутов) и системный прокси. Локальные прокси HTTP и SOCKS5 работают сразу без установки фоновой службы.
 - **Единое подтверждение Keychain:** аккаунты и общие секреты шифруются одним ключом хранилища Keychain, поэтому после обновления приложения система запрашивает разрешение один раз вместо каждого элемента отдельно.
