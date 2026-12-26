@@ -326,7 +326,7 @@ void main() {
           'schemaVersion': 1,
           'operation': 'scan',
           'type': 'completed',
-          'payload': {'protocol': 'masque-h2', 'results': []},
+          'payload': {'protocol': 'masque-h2', 'results': <Object>[]},
         }),
       ),
     ];
