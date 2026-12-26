@@ -1,0 +1,26 @@
+name: Temporary Dart formatter
+on:
+  push:
+    branches: [develop]
+    paths: ['.github/workflows/temporary-dart-format.yml']
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install pinned Flutter
+        run: |
+          git clone --depth 1 --branch 3.44.7 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = 84fc5cbb223bc12f83d65b647ff8a56caf779ffd
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Format and print patch
+        working-directory: apps/usque_gui
+        run: |
+          flutter --suppress-analytics pub get --enforce-lockfile
+          dart format lib/widgets/home/home_phone.dart
+          git diff --no-ext-diff -- lib/widgets/home/home_phone.dart
