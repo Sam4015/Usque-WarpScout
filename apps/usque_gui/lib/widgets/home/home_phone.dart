@@ -484,7 +484,7 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
             ),
             if (configured &&
                 widget.controller.engineCapabilities?.protonServerSwitching ==
-                true)
+                    true)
               OutlinedButton.icon(
                 key: const ValueKey('home-proton-server'),
                 onPressed: _saving || view.blocked ? null : _chooseServer,
