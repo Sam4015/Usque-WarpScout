@@ -470,7 +470,7 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
                     ButtonSegment(value: false, label: Text('WARP')),
                     ButtonSegment(value: true, label: Text('WARP + Proton')),
                   ],
-                  selected: {configured && (exit?.enabled ?? false)},
+                  selected: {configured && exit.enabled},
                   onSelectionChanged: _saving || view.blocked
                       ? null
                       : (selection) {
