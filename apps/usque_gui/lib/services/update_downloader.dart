@@ -317,8 +317,8 @@ class UpdateDownloader {
       final exactRepositoryAsset =
           uri != null &&
           segments.length == 6 &&
-          segments[0] == 'GeorgeXie2333' &&
-          segments[1] == 'usque-app' &&
+          segments[0] == 'Sam4015' &&
+          segments[1] == 'Usque-WarpScout' &&
           segments[2] == 'releases' &&
           segments[3] == 'download' &&
           segments[5] == package.name &&
