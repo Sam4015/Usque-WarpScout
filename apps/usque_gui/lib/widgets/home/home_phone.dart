@@ -460,6 +460,8 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
           exit != null &&
           exit.source == ChainSource.protonVpn &&
           exit.profileId != null;
+      final capabilities = widget.controller.engineCapabilities;
+      final canSwitchServer = capabilities?.protonServerSwitching ?? false;
       return Padding(
         padding: const EdgeInsets.only(bottom: UsqueSpace.m),
         child: Column(
@@ -482,9 +484,7 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
                       }
                     },
             ),
-            if (configured &&
-                (widget.controller.engineCapabilities?.protonServerSwitching ??
-                    false))
+            if (configured && canSwitchServer)
               OutlinedButton.icon(
                 key: const ValueKey('home-proton-server'),
                 onPressed: _saving || view.blocked ? null : _chooseServer,
