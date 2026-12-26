@@ -244,11 +244,7 @@ class HomeChainSummary extends StatelessWidget {
 /// Quick access to an already configured Proton exit. Keep the saved
 /// account and server selection when returning to plain WARP.
 class HomeProtonMode extends StatefulWidget {
-  const HomeProtonMode({
-    required this.controller,
-    this.onSetup,
-    super.key,
-  });
+  const HomeProtonMode({required this.controller, this.onSetup, super.key});
 
   final AppController controller;
   final VoidCallback? onSetup;
@@ -326,9 +322,9 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
           !app.profileWritesAllowed ||
           app.networkSettings.needsConfirmation ||
           app.snapshot.isTransitional) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(app.strings.chain('error'))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(app.strings.chain('error'))));
         return;
       }
       final latest = app.activeProfile;
@@ -435,67 +431,70 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
   }
 
   @override
-  Widget build(BuildContext context) => ControllerSelector<
-    ({ChainExitSettings? exit, bool available, bool blocked})
-  >(
-    controller: widget.controller,
-    active: (app) => app.section == AppSection.home,
-    selector: (app) => (
-      exit: app.activeProfile.chainExit,
-      available: app.engineCapabilities?.chainProtonVpn == true,
-      blocked:
-          app.busy ||
-          !app.profileWritesAllowed ||
-          app.snapshot.isTransitional ||
-          app.networkSettings.needsConfirmation ||
-          app.activeProfile.vpnGate.enabled ||
-          app.activeProfile.dataPlane == DataPlaneMode.l4Proxy,
-    ),
-    builder: (context, view) {
-      final exit = view.exit;
-      if (!view.available) {
-        return const SizedBox.shrink();
-      }
-      final configured =
-          exit != null &&
-          exit.source == ChainSource.protonVpn &&
-          exit.profileId != null;
-      final capabilities = widget.controller.engineCapabilities;
-      final canSwitchServer = capabilities?.protonServerSwitching ?? false;
-      return Padding(
-        padding: const EdgeInsets.only(bottom: UsqueSpace.m),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SegmentedButton<bool>(
-              key: const ValueKey('home-proton-mode'),
-              segments: const [
-                ButtonSegment(value: false, label: Text('WARP')),
-                ButtonSegment(value: true, label: Text('WARP + Proton')),
-              ],
-              selected: {configured && (exit?.enabled ?? false)},
-              onSelectionChanged: _saving || view.blocked
-                  ? null
-                  : (selection) {
-                      if (!configured && selection.single) {
-                        _setupProton();
-                      } else {
-                        _select(selection.single);
-                      }
-                    },
-            ),
-            if (configured && canSwitchServer)
-              OutlinedButton.icon(
-                key: const ValueKey('home-proton-server'),
-                onPressed: _saving || view.blocked ? null : _chooseServer,
-                icon: const Icon(LucideIcons.globe),
-                label: Text(widget.controller.strings.proton('choose_server')),
-              ),
-          ],
+  Widget build(BuildContext context) =>
+      ControllerSelector<
+        ({ChainExitSettings? exit, bool available, bool blocked})
+      >(
+        controller: widget.controller,
+        active: (app) => app.section == AppSection.home,
+        selector: (app) => (
+          exit: app.activeProfile.chainExit,
+          available: app.engineCapabilities?.chainProtonVpn == true,
+          blocked:
+              app.busy ||
+              !app.profileWritesAllowed ||
+              app.snapshot.isTransitional ||
+              app.networkSettings.needsConfirmation ||
+              app.activeProfile.vpnGate.enabled ||
+              app.activeProfile.dataPlane == DataPlaneMode.l4Proxy,
         ),
+        builder: (context, view) {
+          final exit = view.exit;
+          if (!view.available) {
+            return const SizedBox.shrink();
+          }
+          final configured =
+              exit != null &&
+              exit.source == ChainSource.protonVpn &&
+              exit.profileId != null;
+          final capabilities = widget.controller.engineCapabilities;
+          final canSwitchServer = capabilities?.protonServerSwitching ?? false;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: UsqueSpace.m),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SegmentedButton<bool>(
+                  key: const ValueKey('home-proton-mode'),
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('WARP')),
+                    ButtonSegment(value: true, label: Text('WARP + Proton')),
+                  ],
+                  selected: {configured && (exit?.enabled ?? false)},
+                  onSelectionChanged: _saving || view.blocked
+                      ? null
+                      : (selection) {
+                          if (!configured && selection.single) {
+                            _setupProton();
+                          } else {
+                            _select(selection.single);
+                          }
+                        },
+                ),
+                if (configured && canSwitchServer)
+                  OutlinedButton.icon(
+                    key: const ValueKey('home-proton-server'),
+                    onPressed: _saving || view.blocked ? null : _chooseServer,
+                    icon: const Icon(LucideIcons.globe),
+                    label: Text(
+                      widget.controller.strings.proton('choose_server'),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
       );
-    },
-  );
 }
 
 typedef _StatusView = ({
