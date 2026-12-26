@@ -123,9 +123,8 @@ class _AccountChip extends StatelessWidget {
   }
 }
 
-/// Phone summary of the chain above the connection control. The ring and
-/// headline below already carry the overall status, so this names the path,
-/// the chosen exit and the WARP hop only.
+/// The ring and headline carry the overall status. This summary names the
+/// path, the chosen exit and the WARP hop only.
 class HomeChainSummary extends StatelessWidget {
   const HomeChainSummary({
     required this.controller,
@@ -241,13 +240,21 @@ class HomeChainSummary extends StatelessWidget {
       );
 }
 
-/// Quick access to an already configured Proton exit. Keep the saved
-/// account and server selection when returning to plain WARP.
+/// Set up or toggle a Proton exit. Keep the saved account and server
+/// selection when returning to plain WARP.
 class HomeProtonMode extends StatefulWidget {
-  const HomeProtonMode({required this.controller, this.onSetup, super.key});
+  const HomeProtonMode({required this.controller, super.key});
 
   final AppController controller;
-  final VoidCallback? onSetup;
+
+  // The two-way switch cannot represent an active third-party exit.
+  static bool available(AppController app) {
+    final profile = app.activeProfile;
+    return app.engineCapabilities?.chainProtonVpn == true &&
+        profile.dataPlane != DataPlaneMode.l4Proxy &&
+        !profile.vpnGate.enabled &&
+        (!profile.chainEnabled || profile.chainSource == ChainSource.protonVpn);
+  }
 
   @override
   State<HomeProtonMode> createState() => _HomeProtonModeState();
@@ -258,25 +265,29 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
 
   Future<void> _setupProton() async {
     final app = widget.controller;
-    if (_saving || app.busy) return;
-    final profileId = app.activeProfile.id;
+    if (_saving || _blocked(app)) return;
+    final profile = app.activeProfile;
+    var intent = app.connectionIntent;
+    bool stillCurrent() =>
+        app.connectionIntent == intent &&
+        app.activeProfile.id == profile.id &&
+        app.activeProfile.chainExit == profile.chainExit &&
+        HomeProtonMode.available(app);
     setState(() => _saving = true);
     try {
       if (!app.snapshot.isConnected) {
-        await app.connectOrDisconnect();
-        final intent = app.connectionIntent;
+        if (app.hasPendingConnectionStart || app.needsDisconnectCleanup) return;
+        final connecting = app.connectOrDisconnect();
+        intent = app.connectionIntent;
+        await connecting;
         for (var attempt = 0; attempt < 60; attempt++) {
-          if (!mounted ||
-              app.activeProfile.id != profileId ||
-              app.connectionIntent != intent) {
-            return;
-          }
+          if (!mounted || !stillCurrent()) return;
           if (app.snapshot.isConnected) break;
           if (!app.snapshot.isTransitional && !app.busy) break;
           await Future<void>.delayed(const Duration(seconds: 1));
         }
       }
-      if (!mounted || app.activeProfile.id != profileId) return;
+      if (!mounted || !stillCurrent()) return;
       if (!app.snapshot.isConnected) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(app.lastError ?? app.strings.chain('error'))),
@@ -308,29 +319,37 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
           ],
         ),
       );
-      if (!mounted || selected == null || app.activeProfile.id != profileId) {
+      if (!mounted ||
+          selected == null ||
+          !stillCurrent() ||
+          !app.snapshot.isConnected) {
         return;
       }
-      final library = await app.chainProfile({'action': 'list'});
-      if (!mounted || app.activeProfile.id != profileId) return;
+      final ChainProfileResult library;
+      try {
+        library = await app.chainProfile({'action': 'list'});
+      } on Object {
+        if (mounted && stillCurrent()) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(app.strings.chain('error'))));
+        }
+        return;
+      }
+      if (!mounted || !stillCurrent()) return;
       final proton = library.profiles
           .where((p) => p.id == selected && p.source == ChainSource.protonVpn)
           .firstOrNull;
       if (library.error != null ||
           proton == null ||
-          app.busy ||
-          !app.profileWritesAllowed ||
-          app.networkSettings.needsConfirmation ||
-          app.snapshot.isTransitional) {
+          _blocked(app) ||
+          !app.snapshot.isConnected) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(app.strings.chain('error'))));
         return;
       }
       final latest = app.activeProfile;
-      if (latest.vpnGate.enabled || latest.dataPlane == DataPlaneMode.l4Proxy) {
-        return;
-      }
       final saved = await app.saveNetwork(
         latest.copyWith(
           chainExit: ChainExitSettings(
@@ -353,21 +372,23 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
     }
   }
 
+  bool _blocked(AppController app) =>
+      !HomeProtonMode.available(app) ||
+      app.busy ||
+      !app.profileWritesAllowed ||
+      app.snapshot.isTransitional ||
+      app.networkSettings.needsConfirmation;
+
   Future<void> _select(bool enabled) async {
     final app = widget.controller;
     final profile = app.activeProfile;
     final exit = profile.chainExit;
     if (_saving ||
-        app.busy ||
-        !app.profileWritesAllowed ||
-        app.snapshot.isTransitional ||
-        app.networkSettings.needsConfirmation ||
+        _blocked(app) ||
         exit == null ||
         exit.source != ChainSource.protonVpn ||
         exit.profileId == null ||
-        exit.enabled == enabled ||
-        profile.vpnGate.enabled ||
-        profile.dataPlane == DataPlaneMode.l4Proxy) {
+        exit.enabled == enabled) {
       return;
     }
     setState(() => _saving = true);
@@ -391,7 +412,14 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
     final profile = app.activeProfile;
     final exit = profile.chainExit;
     final id = exit?.profileId;
-    if (_saving || exit == null || id == null) return;
+    if (_saving ||
+        _blocked(app) ||
+        app.engineCapabilities?.protonServerSwitching != true ||
+        exit == null ||
+        exit.source != ChainSource.protonVpn ||
+        id == null) {
+      return;
+    }
     setState(() => _saving = true);
     try {
       final choice = await chooseSavedProtonServer(
@@ -404,10 +432,8 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
       final latest = app.activeProfile;
       if (latest.id != profile.id ||
           latest.chainExit != exit ||
-          app.busy ||
-          app.snapshot.isTransitional ||
-          app.networkSettings.needsConfirmation ||
-          !app.profileWritesAllowed) {
+          _blocked(app) ||
+          app.engineCapabilities?.protonServerSwitching != true) {
         return;
       }
       final saved = await app.saveNetwork(
@@ -433,32 +459,22 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
   @override
   Widget build(BuildContext context) =>
       ControllerSelector<
-        ({ChainExitSettings? exit, bool available, bool blocked})
+        ({ChainExitSettings? exit, bool canSwitchServer, bool blocked})
       >(
         controller: widget.controller,
         active: (app) => app.section == AppSection.home,
         selector: (app) => (
           exit: app.activeProfile.chainExit,
-          available: app.engineCapabilities?.chainProtonVpn == true,
-          blocked:
-              app.busy ||
-              !app.profileWritesAllowed ||
-              app.snapshot.isTransitional ||
-              app.networkSettings.needsConfirmation ||
-              app.activeProfile.vpnGate.enabled ||
-              app.activeProfile.dataPlane == DataPlaneMode.l4Proxy,
+          canSwitchServer:
+              app.engineCapabilities?.protonServerSwitching == true,
+          blocked: _blocked(app),
         ),
         builder: (context, view) {
           final exit = view.exit;
-          if (!view.available) {
-            return const SizedBox.shrink();
-          }
           final configured =
               exit != null &&
               exit.source == ChainSource.protonVpn &&
               exit.profileId != null;
-          final capabilities = widget.controller.engineCapabilities;
-          final canSwitchServer = capabilities?.protonServerSwitching ?? false;
           return Padding(
             padding: const EdgeInsets.only(bottom: UsqueSpace.m),
             child: Column(
@@ -481,7 +497,7 @@ class _HomeProtonModeState extends State<HomeProtonMode> {
                           }
                         },
                 ),
-                if (configured && canSwitchServer)
+                if (configured && view.canSwitchServer)
                   OutlinedButton.icon(
                     key: const ValueKey('home-proton-server'),
                     onPressed: _saving || view.blocked ? null : _chooseServer,

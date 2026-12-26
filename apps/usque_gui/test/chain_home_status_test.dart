@@ -108,6 +108,89 @@ void main() {
     expect(off.drivesHome, isFalse);
   });
 
+  testWidgets(
+    'phone reserves Proton shortcuts for compatible exits',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      const proton = ChainExitSettings(
+        enabled: true,
+        source: ChainSource.protonVpn,
+        profileId: 'account',
+        protonServerId: 'server',
+      );
+      final app = AppController(FakeEngineClient())
+        ..engineCapabilities = const EngineCapabilities(chainProtonVpn: true);
+      addTearDown(app.dispose);
+      await tester.pumpWidget(
+        workflowHost(app, home: HomeScreen(controller: app)),
+      );
+      final mode = find.byKey(const ValueKey('home-proton-mode'));
+      final server = find.byKey(const ValueKey('home-proton-server'));
+      final summary = find.byKey(const ValueKey('home-vpn-gate-settings'));
+      final ring = find.byType(ConnectionRing);
+
+      Future<void> update(UsqueProfile profile) async {
+        app.sharedNetwork = profile;
+        app.selectSection(AppSection.home);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+
+      final warp = UsqueProfile.defaultProfile();
+      expect(tester.widget<SegmentedButton<bool>>(mode).selected, {false});
+      expect(server, findsNothing);
+      await update(warp.copyWith(chainExit: proton));
+      expect(tester.widget<SegmentedButton<bool>>(mode).selected, {true});
+      expect(server, findsNothing);
+      expect(
+        tester.getTopLeft(summary).dy,
+        greaterThan(
+          tester.getTopLeft(find.byKey(const ValueKey('home-status'))).dy,
+        ),
+      );
+
+      app.engineCapabilities = const EngineCapabilities(
+        chainProtonVpn: true,
+        protonServerSwitching: true,
+      );
+      await update(app.sharedNetwork);
+      expect(server, findsOneWidget);
+      await update(warp.copyWith(chainExit: proton.copyWith(enabled: false)));
+      expect(tester.widget<SegmentedButton<bool>>(mode).selected, {false});
+      expect(server, findsOneWidget);
+      expect(summary, findsNothing);
+
+      for (final profile in [
+        warp.copyWith(vpnGate: const VpnGateSettings(enabled: true)),
+        warp.copyWith(chainExit: vpnGate),
+        warp.copyWith(chainExit: custom),
+        warp.copyWith(
+          chainExit: const ChainExitSettings(
+            enabled: true,
+            source: ChainSource.httpProxy,
+          ),
+        ),
+      ]) {
+        await update(profile);
+        expect(mode, findsNothing);
+        expect(server, findsNothing);
+        expect(
+          tester.getBottomLeft(summary).dy,
+          lessThan(tester.getTopLeft(ring).dy),
+        );
+      }
+      await update(warp.copyWith(dataPlane: DataPlaneMode.l4Proxy));
+      expect(mode, findsNothing);
+      await update(warp);
+      expect(mode, findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
   for (final legacyGate in [false, true]) {
     for (final phase in [
       ConnectionPhase.preparing,

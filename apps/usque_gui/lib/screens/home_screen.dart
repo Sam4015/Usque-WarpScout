@@ -69,38 +69,44 @@ class HomeScreen extends StatelessWidget {
     );
     if (compact) {
       final expansion = _phoneExpansion(context);
+      final summary = HomeChainSummary(
+        controller: controller,
+        strings: strings,
+        onOpen: onOpenChainProxy ?? openChainProxy,
+      );
       return PageFrame(
         title: strings.get('home'),
         titleWidget: HomePhoneHeader(controller: controller),
         child: SetupEntranceTransition(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              notice,
-              HomeProtonMode(
-                controller: controller,
-                onSetup: onOpenChainProxy ?? openChainProxy,
-              ),
-              HomeConnectionHero(
-                controller: controller,
-                strings: strings,
-                compact: true,
-                banner: errorSlot,
-              ),
-              SizedBox(height: UsqueSpace.xs + expansion * UsqueSpace.m),
-              HomeTrafficCard(
-                controller: controller,
-                compact: true,
-                chartHeight: 64 + expansion * 24,
-              ),
-              const SizedBox(height: UsqueSpace.m),
-              HomeStatusCard(controller: controller, strings: strings),
-              HomeChainSummary(
-                controller: controller,
-                strings: strings,
-                onOpen: onOpenChainProxy ?? openChainProxy,
-              ),
-            ],
+          child: ControllerSelector<bool>(
+            controller: controller,
+            active: (app) => app.section == AppSection.home,
+            selector: HomeProtonMode.available,
+            builder: (context, showProton) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                notice,
+                if (showProton)
+                  HomeProtonMode(controller: controller)
+                else
+                  summary,
+                HomeConnectionHero(
+                  controller: controller,
+                  strings: strings,
+                  compact: true,
+                  banner: errorSlot,
+                ),
+                SizedBox(height: UsqueSpace.xs + expansion * UsqueSpace.m),
+                HomeTrafficCard(
+                  controller: controller,
+                  compact: true,
+                  chartHeight: 64 + expansion * 24,
+                ),
+                const SizedBox(height: UsqueSpace.m),
+                HomeStatusCard(controller: controller, strings: strings),
+                if (showProton) summary,
+              ],
+            ),
           ),
         ),
       );
